@@ -6,7 +6,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "results/raw/repro"
-REF = ROOT / "vendor/Drosophila_brain_model/results/example"
+REF = ROOT / "third_party/shiu2024/results/example"
 S = json.loads((ROOT / "config/stimuli.json").read_text())
 MN9, ABN1 = int(S["id_mn9"]), int(S["id_aBN1"])
 N = 30

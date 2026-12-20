@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WANT = {"neu_sugar", "neu_bitter", "neu_ir94e", "neu_water", "neu_JON_CE", "neu_JON_F", "neu_JON_D_m",
         "neu_sugar_left", "id_mn9", "id_aBN1", "id_DN1_1", "id_DN2_l", "three_inhibitory"}
 out = {}
-nb = json.loads((ROOT / "vendor/Drosophila_brain_model/figures.ipynb").read_text())
+nb = json.loads((ROOT / "third_party/shiu2024/figures.ipynb").read_text())
 for cell in nb["cells"]:
     if cell["cell_type"] != "code":
         continue

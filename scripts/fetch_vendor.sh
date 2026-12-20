@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Fetch the authors' model (with its v630 connectome) and flylite at pinned commits into vendor/ (git-ignored, ~380 MB).
+# Only needed to rebuild third_party/ with scripts/make_third_party.py; runs use third_party/. Needs access to GitHub.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 get() { # url commit dir

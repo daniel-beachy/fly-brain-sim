@@ -62,7 +62,7 @@ We have no published number for these at the same settings, so they show only th
 | Wall time per simulated second | 3.1–3.2 s alone, 3.3 s with two processes |
 | Building the network | 2 s, or 11 s on the first run |
 | Compiling, once per machine | about 45 s |
-| Peak memory per process | 2.9 GB at most |
+| Peak memory per process | 2.9 GB at most with the authors' original connection file; 1.2 to 1.6 GB with the compact copy in `third_party/` (added 2026-12-20) |
 | Disk | 0.4 GB of code and data, 1.2 GB environment, under 1 MB of results |
 
 Estimate for the cloud machine (4 CPUs, 16 GB; not tested): 3 processes at once fit comfortably, which gives roughly 200 conditions of 10 trials an hour if its cores are half as fast as the Mac's.

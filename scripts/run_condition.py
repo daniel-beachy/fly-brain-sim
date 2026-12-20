@@ -1,4 +1,4 @@
-"""Run one stimulus condition on the authors' unmodified model (vendor/Drosophila_brain_model/model.py).
+"""Run one stimulus condition on the authors' unmodified model (third_party/shiu2024/model.py).
 
 The network is built once and every trial restarts from the same stored state, instead of being rebuilt
 for each trial as the authors' run_exp does. Only the random Poisson input differs between trials.
@@ -9,8 +9,8 @@ import argparse, json, platform, resource, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VENDOR = ROOT / "vendor/Drosophila_brain_model"
-sys.path.insert(0, str(VENDOR))
+SHIU = ROOT / "third_party/shiu2024"
+sys.path.insert(0, str(SHIU))
 
 import numpy as np
 import pandas as pd
@@ -47,8 +47,8 @@ def main():
     brian2.prefs.codegen.target = a.target
     brian2.seed(a.seed)
     stim = json.loads((ROOT / "config/stimuli.json").read_text())
-    comp = VENDOR / "2023_03_23_completeness_630_final.csv"
-    conn = VENDOR / "2023_03_23_connectivity_630_final.parquet"
+    comp = SHIU / "2023_03_23_completeness_630_final.csv"
+    conn = SHIU / "connectivity_630_compact.parquet"  # same values as the authors' file, smaller
     ids = pd.read_csv(comp, index_col=0).index.to_numpy()
     idx = {int(f): i for i, f in enumerate(ids)}
     params = dict(M.default_params, r_poi=a.rate * Hz, r_poi2=a.rate2 * Hz)

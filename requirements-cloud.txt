@@ -1,0 +1,13 @@
+# Fallback for machines where pixi can't be installed (see docs/CLOUD.md). Same versions as pixi.lock.
+# Brian2's cython target also needs a C++ compiler on the machine (g++ or clang++).
+brian2==2.9.0
+numpy==2.2.6
+pandas==2.3.3
+pyarrow==26.0.1
+cython==3.3.2
+scipy==1.17.1
+sympy==1.14.0
+jinja2==3.1.6
+joblib==1.6.0
+matplotlib==3.11.2
+pytest==9.2.0
