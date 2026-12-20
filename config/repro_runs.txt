@@ -1,0 +1,27 @@
+--name sugar_100 --rate 100 --seed 101
+--name sugar_150 --rate 150 --seed 102
+--name sugar_200 --rate 200 --seed 103
+--name sugar_10 --rate 10 --seed 104
+--name sugar_100_silence_720575940617937543 --rate 100 --silence 720575940617937543 --seed 105
+--name sugar_100_silence_720575940621754367 --rate 100 --silence 720575940621754367 --seed 106
+--name sugar_100_silence_720575940622695448 --rate 100 --silence 720575940622695448 --seed 107
+--name sugar_100_bitter_100 --rate 100 --exc2 neu_bitter --rate2 100 --seed 108
+--name jonCE_100 --exc neu_JON_CE --rate 100 --seed 109
+--name jonF_100 --exc neu_JON_F --rate 100 --seed 110
+--name water_140 --exc neu_water --rate 140 --seed 111
+--name sugar_20 --rate 20 --seed 112
+--name sugar_30 --rate 30 --seed 113
+--name sugar_40 --rate 40 --seed 114
+--name sugar_50 --rate 50 --seed 115
+--name sugar_60 --rate 60 --seed 116
+--name sugar_70 --rate 70 --seed 117
+--name sugar_80 --rate 80 --seed 118
+--name sugar_90 --rate 90 --seed 119
+--name sugar_110 --rate 110 --seed 120
+--name sugar_120 --rate 120 --seed 121
+--name sugar_130 --rate 130 --seed 122
+--name sugar_140 --rate 140 --seed 123
+--name sugar_160 --rate 160 --seed 124
+--name sugar_170 --rate 170 --seed 125
+--name sugar_180 --rate 180 --seed 126
+--name sugar_190 --rate 190 --seed 127

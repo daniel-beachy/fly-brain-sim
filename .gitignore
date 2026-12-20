@@ -1,0 +1,7 @@
+.pixi/
+data/
+vendor/
+results/raw/
+__pycache__/
+.DS_Store
+.pytest_cache/

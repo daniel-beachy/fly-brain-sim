@@ -1,0 +1,21 @@
+{
+ "authors_split_half": {
+  "pearson": 0.9991859033997949,
+  "jaccard": 0.9477806788511749,
+  "mean_abs_diff_hz": 0.5817232375979112,
+  "jaccard_1hz": 0.9878048780487805
+ },
+ "other_circuits": {
+  "mn9_sugar100": 66.6,
+  "mn9_sugar100_bitter100": 4.866666666666666,
+  "mn9_water140": 3.433333333333333,
+  "aBN1_jonCE100": 25.833333333333332,
+  "aBN1_jonF100": 0.8666666666666667
+ },
+ "cost_two_at_a_time": {
+  "conditions": 27,
+  "median_trial_s": 3.28,
+  "median_build_s": 1.5,
+  "max_peak_rss_gb": 2.48
+ }
+}

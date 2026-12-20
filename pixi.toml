@@ -1,0 +1,18 @@
+[workspace]
+name = "fly-brain-sim"
+description = "Degrade the whole-brain fruit fly model and measure when its behavior breaks"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.11.*"
+brian2 = ">=2.9"
+cython = "*"
+cxx-compiler = "*"
+numpy = ">=2.0,<2.3"
+scipy = "*"
+pandas = "<3"
+pyarrow = "*"
+joblib = "*"
+matplotlib = "*"
+pytest = "*"
