@@ -2,11 +2,11 @@
 
 For a run on a Linux machine with no Mac and no one to ask. Written for the cloud machines Claude's scheduled tasks use: 4 vCPU, 16 GB of memory, 30 GB of disk. What to work on: the cruise queue in [PLAN.md](PLAN.md), and the log in [cruise-log.md](cruise-log.md).
 
-**Status (2026-12-20):** everything here was tested on the Mac only. Nothing has run on Linux yet; queue item C0 does that first.
+**Status (2026-12-21):** C0 ran setup A on a cloud machine and `check_setup.py` passed with the same numbers as the Mac; see "Measured in the cloud" below. Everything else here was measured on the Mac.
 
 ## What can and can't be reached
 
-From a cloud test on 2026-12-19: other people's GitHub repos and their releases are blocked (403), so the repo carries everything the model needs in `third_party/`. codex.flywire.ai, doi.org and nature.com answered. conda.anaconda.org and pypi.org are untested from the cloud.
+From a cloud test on 2026-12-19: other people's GitHub repos and their releases are blocked (403), so the repo carries everything the model needs in `third_party/`. codex.flywire.ai, doi.org and nature.com answered. On 2026-12-21 (C0) conda.anaconda.org, pypi.org and pixi.sh answered, and the pixi installer's download from pixi's own GitHub releases went through.
 
 ## Setup
 
@@ -15,9 +15,9 @@ Try A; if its first command fails, use B. Both give the same versions and the sa
 **A. pixi** (installs Python and a C++ compiler from conda-forge, so nothing else is needed):
 
 ```bash
-curl -fsSL https://pixi.sh/install.sh | bash   # may fail: the installer downloads from GitHub releases
+curl -fsSL https://pixi.sh/install.sh | bash   # downloads from pixi's GitHub releases; worked in the cloud on 2026-12-21
 export PATH="$HOME/.pixi/bin:$PATH"
-pixi install                                    # about 1.2 GB
+pixi install                                    # 21 s in the cloud; .pixi/ takes 2.4 GB on Linux
 pixi run python scripts/check_setup.py
 ```
 
@@ -34,6 +34,28 @@ With B, replace `pixi run python` by `python` in every command in this repo. If 
 `check_setup.py` checks the data copy against `config/third_party.sha256`, runs 3 trials of sugar at 100 Hz, and prints PASS or FAIL. On the Mac: MN9 66.3 Hz, 352 neurons at 1 Hz or more. The cloud should give MN9 within 58 to 76 Hz; exact equality with the Mac isn't expected across machines.
 
 If Brian2 fails to import with `ndarray has no attribute ptp`, numpy is 2.3 or newer: it must stay below 2.3.
+
+## Measured in the cloud
+
+C0, 2026-12-21, one scheduled cloud run.
+
+| | Cloud |
+|---|---|
+| Machine | 4 vCPU (Intel Xeon @ 2.10 GHz), 15.7 GB of memory, no swap; Linux 6.18, glibc 2.39 |
+| Network | conda.anaconda.org, pypi.org and pixi.sh answered (HTTP 206, about 0.1 to 0.2 s); the pixi installer's GitHub release download worked |
+| Setup that worked | **A (pixi 0.87.0)**, first try; B was not needed and not tried |
+| Install | pixi installer 4 s; `pixi install` 21 s; `.pixi/` is 2.4 GB |
+| Versions | Python 3.11.18, numpy 2.2.6, brian2 2.9.0, g++ from the pixi environment (GCC 15.3) |
+| `check_setup.py`, first run | **PASS**: MN9 66.3 Hz, 352 neurons at 1 Hz or more (identical to the Mac). 89 s in all |
+| Build the network | 7.9 s the first time, 1.1 s after |
+| First trial on a new machine | 64 s (about 58 s of C++ compile, cached after) |
+| One trial of 1 simulated second | 5.5 to 5.8 s alone (Mac 3.1 s: about 1.8 times slower) |
+| Peak memory per process | 1.51 GB first run, 1.21 GB warm |
+| `check_setup.py`, second run | PASS, same numbers, 21 s in all |
+
+Trials ran one process at a time; running 3 at once was not measured here (C1 will show it). At 5.6 s a trial, expect a battery (80 trials) to take about 8 minutes per process, so roughly 20 batteries an hour with 3 processes, half the Mac estimate above.
+
+No setup step was wrong on Linux. The only differences from the Mac: the environment is twice as large on disk, and the pixi installer edits `~/.bashrc`, so in a non-interactive shell the `export PATH` line is needed.
 
 ## Where the data is
 
@@ -64,7 +86,7 @@ Measured on the Mac (M1 Pro). Linux cores may be slower: C0 measures them.
 
 **Does it fit in 16 GB?** Yes, easily: memory is not the limit. CPU is: run at most 3 simulations at once on 4 vCPU, leaving one core for the agent. Expected throughput is 30 to 40 batteries an hour if the cores are as fast as the Mac's, half that if they are half as fast.
 
-Disk: about 0.1 GB of repo, 1.2 GB of environment, and results of a few MB per experiment.
+Disk: about 0.1 GB of repo, 2.4 GB of environment on Linux (1.2 GB on the Mac), and results of a few MB per experiment.
 
 ## Running
 
