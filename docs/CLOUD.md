@@ -74,7 +74,7 @@ FlyWire IDs are larger than 2^53: keep them as strings in JSON and JavaScript, a
 
 ## How long it takes and how much memory
 
-Measured on the Mac (M1 Pro). Linux cores may be slower: C0 measures them.
+Measured on the Mac (M1 Pro). The cloud is about 1.8 times slower (C0).
 
 | | Mac |
 |---|---|
@@ -84,7 +84,7 @@ Measured on the Mac (M1 Pro). Linux cores may be slower: C0 measures them.
 | Peak memory per process | 1.2 to 1.6 GB with the compact data (2.9 GB with the authors' original file) |
 | One battery (8 conditions × 10 trials) | about 5 minutes per process |
 
-**Does it fit in 16 GB?** Yes, easily: memory is not the limit. CPU is: run at most 3 simulations at once on 4 vCPU, leaving one core for the agent. Expected throughput is 30 to 40 batteries an hour if the cores are as fast as the Mac's, half that if they are half as fast.
+**Does it fit in 16 GB?** Yes, easily: memory is not the limit. CPU is: run at most 3 simulations at once on 4 vCPU, leaving one core for the agent. Expected throughput is about 20 batteries an hour with 3 at once (from C0's single-process timing; C1 will measure it).
 
 Disk: about 0.1 GB of repo, 2.4 GB of environment on Linux (1.2 GB on the Mac), and results of a few MB per experiment.
 
@@ -115,5 +115,5 @@ Run long batches in the background with a log (`> results/raw/batch.log 2>&1 &`)
 - Commit and push after every meaningful step; a run can be cut off at any time.
 - Never edit `third_party/`. Experiment code copies what it needs from `model.py` into `fbs/`.
 - No data file over 50 MB in git; no new downloads from GitHub.
-- Write a line in `docs/cruise-log.md` at the start (a lock) and at the end of each run.
+- Write a line in `docs/cruise-log.md` at the start (a lock) and at the end of each run, in the format the log's header gives.
 - Keep the decisions in PLAN.md. If an experiment can't be done as written, do the closest version, say so in the results, and move on.

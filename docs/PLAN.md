@@ -75,22 +75,22 @@ Static site in `site/`, published with GitHub Pages from `main`. Plain words for
 
 ## Cruise queue
 
-One item per cloud run, in order. A run takes the first item not marked done in [cruise-log.md](cruise-log.md), follows [CLOUD.md](CLOUD.md), and logs the result. An item that fails twice is marked blocked, and the run moves to the next item that doesn't depend on it. Commit and push after every meaningful step.
+One item at a time, in order. C2, C4, C5, C7 and C9 take two runs each, logged as C2a, C2b and so on: for C2, (a) model builder, battery and tests, (b) water rate and the full-model reference; for the others, split the variants in half. A run takes the first item not marked done in [cruise-log.md](cruise-log.md), follows [CLOUD.md](CLOUD.md), and logs the result. An item that fails twice is marked blocked, and the run moves to the next item that doesn't depend on it. Commit and push after every meaningful step.
 
 | Id | Item | Done when |
 |---|---|---|
 | C0 | **Cloud setup:** `pixi install`, then `scripts/check_setup.py`. Record install time, build time, time per trial, peak memory and the machine in CLOUD.md under "Measured in the cloud". | `check_setup.py` prints PASS in the cloud, and the measurements are committed. |
 | C1 | **Reproduce the sugar result in the cloud:** all 27 conditions of `config/repro_runs.txt`, 30 trials, 3 processes at a time; then `compare_repro.py`. Write `results/cloud_repro.md`: cloud against Mac against authors. | Sanity check 3 passes. If it fails, find out why before anything else (versions, compiler, seeds). |
-| C2 | **Experiment code:** a package `fbs/` with a model builder that takes a list of damage steps (copying the authors' `create_model`, never editing `third_party/`), the battery runner, the scores, and a results format (one parquet per variant plus a JSON summary). Choose the water rate (full-model MN9 of 15 Hz or more, from 100 to 300 Hz). Run the full-model battery at 30 trials as the reference. Tests in `tests/` with `pytest`. | Sanity checks 1 and 2 pass as tests; `results/battery_full.json` committed. |
-| C3 | **`flylite` check and positive control:** edge removal by strength and at random, and the degree-preserving shuffle. | Sanity checks 4, 5 and 6 recorded in `results/checks.md`. |
+| C2 | **Experiment code:** a package `fbs/` with a model builder that takes a list of damage steps (copying the authors' `create_model`, never editing `third_party/`), the battery runner, the scores, and a results format (one parquet per variant plus a JSON summary). Choose the water rate (full-model MN9 of 15 Hz or more, from 100 to 300 Hz). If none reaches 15 Hz, use the best one, say so in the results, and carry on. Run the full-model battery at 30 trials as the reference. Tests in `tests/` with `pytest`. | Sanity checks 1 and 2 pass as tests; `results/battery_full.json` committed. |
+| C3 | **`flylite` check and positive control:** edge removal by strength and at random, and the degree-preserving shuffle. | Sanity checks 4, 5 and 6 recorded in `results/checks.md`. If check 1, 2, 3 or 5 fails, stop the experiments and find out why. If 4 or 6 fails, record it and continue. |
 | C4 | **E1 dead neurons**, plus the rescaled version. | Curves and break points in `results/E1/`. |
 | C5 | **E2 and E2b sign flips.** | `results/E2/`. |
 | C6 | **E3 coarser strengths**, plus rescaled. | `results/E3/`. |
 | C7 | **E4 reconstruction errors**, plus rescaled for E4a. | `results/E4/`. |
 | C8 | **E5 simpler neurons and E6 parameters.** | `results/E5/`, `results/E6/`. |
 | C9 | **E7 background activity:** calibrate the noise so the quiet full model's spontaneous rates match `flylite`'s noisy state, re-run the full battery, then E1 to E4 near their break points. | `results/E7/`, with the noisy full battery as its reference. |
-| C10 | **Analysis:** `scripts/analyze.py` builds the break-point table and the curves from all results; `docs/RESULTS.md` says in plain words what was found, how sure, and what it does not show. | Every number in RESULTS.md comes from a file the script writes; checks.md is complete. |
-| C11 | **The page:** `site/` and `scripts/build_site_data.py`, published with GitHub Pages. | Live link works; screenshots at both widths and both themes look right; README links it. |
+| C10 | **Analysis:** `scripts/analyze.py` builds the break-point table and the curves from all results; `docs/RESULTS.md` says in plain words what was found, how sure, and what it does not show. | Every number in RESULTS.md comes from a file the script writes; checks.md is complete; a fresh subagent reads RESULTS.md alone and lists every claim the tables don't support, and those are fixed. |
+| C11 | **The page:** `site/` and `scripts/build_site_data.py`, published with GitHub Pages. Write the Pages workflow too (`.github/workflows/pages.yml`); Pages is already on. | Live link works; screenshots at both widths and both themes look right; README links it. |
 | C12 | **Extra, if usage is left:** more draws where break points are close calls; the sugar curve (40, 60, 200 Hz) under each damage at its break point; a summary of which neuron types the dead-neuron runs hit hardest. | Each extra adds its own results folder and a line in RESULTS.md. |
 
 Things a cloud run must not do: edit `third_party/` (rebuild it with `scripts/make_third_party.py` only on a machine that can reach GitHub), add data over 50 MB to git, run more than 3 simulations at once, or change the decisions above. The vault note is updated from the Mac after Jan 2.
