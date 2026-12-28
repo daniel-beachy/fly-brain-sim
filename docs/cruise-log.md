@@ -9,6 +9,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 13:54 UTC | lock | C2
 2026-12-28 13:59 UTC | done | C2 | Experiment code in fbs/ (kernel, damage, battery, scores), with tests. The experiments run on a compiled kernel instead of Brian2: 0.06 s a trial against 6.8, and the same spike count for every neuron in all 810 reproduction trials. Water rate 260 Hz (MN9 52 Hz). Reference battery at 30 trials in results/battery_full.json. Sanity checks 1 and 2 pass as tests. Not checked: the kernel's background noise against Brian2, which belongs to C9
 2026-12-28 13:59 UTC | lock | C3
+2026-12-28 14:00 UTC | done | C3 | All pass, in results/checks.md. Weights at 80 and 120%: MN9 34 and 78 Hz (flylite 36 and 81). Shuffled connections lose every behavior in 3 of 3 draws. All 8 comparisons with flylite's edge removal are within 0.1. flylite's k means more than k synapses, not k or more as the plan put it; the comparison uses its meaning
 
 ## For the owner
 
