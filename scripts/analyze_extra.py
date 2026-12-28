@@ -164,21 +164,19 @@ def neuron_types():
     a = pd.concat(by_neuron, ignore_index=True)
     a["silenced"] = a.rate < 0.2 * a.base
     a["band"] = pd.cut(a.base, [0, 5, 20, np.inf], labels=["1 to 5 Hz", "5 to 20 Hz", "over 20 Hz"], right=False).astype(str)
-    a["everyone"] = "all"
 
-    def table(keys):
-        g = a.groupby(["condition", "level", "draw", *keys]).agg(base=("base", "sum"), rate=("rate", "sum"), silenced=("silenced", "mean"), n=("base", "size")).reset_index()
+    def table(d, keys):
+        g = d.groupby(["condition", "level", "draw", *keys]).agg(base=("base", "sum"), rate=("rate", "sum"), silenced=("silenced", "mean"), n=("base", "size")).reset_index()
         g["kept"] = g.rate / g.base
         t = g.groupby(["condition", "level", *keys]).agg(draws=("draw", "nunique"), survivors=("n", "mean"), kept=("kept", "median"), kept_low=("kept", lambda v: v.quantile(.25)),
                                                           kept_high=("kept", lambda v: v.quantile(.75)), silenced=("silenced", "mean")).reset_index()
         return t
 
-    classes = pd.concat([table(["everyone"]).rename(columns={"everyone": "super_class"}), table(["super_class"])]).assign(band="all rates")
-    classes = pd.concat([classes, table(["super_class", "band"]), table(["everyone", "band"]).rename(columns={"everyone": "super_class"})])
-    size = a.drop_duplicates(["condition", "neuron"])
-    n = pd.concat([size.groupby(["condition", "super_class"]).agg(neurons=("neuron", "size"), base_hz=("base", "mean")).reset_index(),
-                   size.groupby("condition").agg(neurons=("neuron", "size"), base_hz=("base", "mean")).reset_index().assign(super_class="all")])
-    classes = classes.merge(n, on=["condition", "super_class"]).sort_values(["condition", "level", "band", "neurons"], ascending=[True, True, True, False])
+    everyone, by_rate = a.assign(super_class="all"), dict(band="all rates")
+    size = lambda d, keys: d.drop_duplicates(["condition", "neuron"]).groupby(["condition", *keys]).agg(neurons=("neuron", "size"), base_hz=("base", "mean")).reset_index()
+    keys = ["super_class", "band"]
+    classes = pd.concat([table(d, keys).merge(size(d, keys), on=["condition", *keys]) for d in (everyone.assign(**by_rate), a.assign(**by_rate), everyone, a)])
+    classes = classes.sort_values(["condition", "level", "band", "neurons"], ascending=[True, True, True, False])
     classes.round(3).to_csv(out / "by_class.csv", index=False)
     typed = a[a.cell_type.notna()]
     types = typed.groupby(["condition", "level", "draw", "cell_type", "super_class"]).agg(base=("base", "sum"), rate=("rate", "sum")).reset_index()
