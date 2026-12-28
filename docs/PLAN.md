@@ -4,6 +4,8 @@
 
 **Status (2026-12-20):** the sugar-feeding result is reproduced on the Mac ([REPRODUCTION.md](REPRODUCTION.md)). Dan approved this plan's direction on 2026-12-20. The work below runs in the cloud from 2026-12-26 to 2027-01-02, with no input from Dan. How to run it there: [CLOUD.md](CLOUD.md).
 
+**Update (2026-12-28):** the experiments are done and written up in [RESULTS.md](RESULTS.md); progress is in [cruise-log.md](cruise-log.md). Where the work differs from this plan (own simulator, 9 draws, how noisy runs are scored), the reasons are under "For the owner" there.
+
 ## Decisions (Dan, 2026-12-20)
 
 1. **What it becomes:** an interactive page with a slider per kind of damage, showing how each behavior holds up, built on precomputed results (no simulation in the browser). A short written summary sits on the same page.

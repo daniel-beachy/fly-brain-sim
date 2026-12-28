@@ -1,7 +1,9 @@
 {
  "working_scores_quiet": 1163,
+ "unclear_scores_quiet": 0,
  "working_scores_outside_band_quiet": 62,
  "working_scores_noisy": 138,
+ "unclear_scores_noisy": 12,
  "working_scores_outside_band_noisy": 41,
  "draws_in_which_all_four_behaviors_work": {
   "dead": {

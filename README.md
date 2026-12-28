@@ -2,15 +2,29 @@
 
 Run the published whole-brain model of the fruit fly, make it cruder step by step, and measure when its behavior stops matching the full model.
 
-**Status (2026-12-20):** the first result is reproduced, and the experiments are planned ([docs/PLAN.md](docs/PLAN.md)). They run from late December 2026.
+**See the results: https://daniel-beachy.github.io/fly-brain-sim/**, or read them in [docs/RESULTS.md](docs/RESULTS.md).
 
-## What has been done
+In short: miss 30% of all synapses and the model stops feeding, but strengthen the remaining ones to give every neuron its original input and it still feeds on sugar with half of them missing. About one neuron in ten can die. Switching connections between exciting and inhibiting does a lot of harm: 10% is enough to upset feeding. What this says about real flies, and what it doesn't, is at the end of the results.
+
+## The starting point
 
 The model by Shiu et al. (Nature 2024) simulates 127,400 neurons and 14.7 million connections from the FlyWire connectome. Their sugar-feeding result is reproduced here with their unmodified model code: at the two sugar levels they published output for, the proboscis motor neuron MN9 fires within 0.5 Hz of their runs. Details, limits and cost: [docs/REPRODUCTION.md](docs/REPRODUCTION.md).
 
 ![Sugar input against MN9 firing](docs/dose_curve.png)
 
 ## Run it
+
+The experiments, on a compiled simulator that gives the same spikes as the authors' code and is about 100 times faster (needs a C++ compiler):
+
+```bash
+pixi install
+pixi run pytest                                      # about a minute
+pixi run python scripts/run_experiment.py E1         # E1 to E7; E7 takes over an hour, the others 1 to 15 minutes
+pixi run python scripts/analyze.py                   # scores, break points, tables
+pixi run python scripts/build_site_data.py           # data for the page in site/
+```
+
+The reproduction of the sugar result, on the authors' unmodified code:
 
 ```bash
 pixi install

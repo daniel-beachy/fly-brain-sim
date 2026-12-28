@@ -82,6 +82,7 @@ def facts(c):
     for name, d in (("quiet", c[c.experiment != "E7"]), ("noisy", c[c.experiment == "E7"])):
         ok = d[d.state == "ok"]
         out[f"working_scores_{name}"] = len(ok)
+        out[f"unclear_scores_{name}"] = int((d.state == "unclear").sum())
         out[f"working_scores_outside_band_{name}"] = int(((ok.score < scores.DRIFT[0]) | (ok.score > scores.DRIFT[1])).sum())
     d = c[(c.experiment != "E7") & (c.draw > 0)]
     every = d.assign(k=d.state == "ok").groupby(["series", "level", "draw"]).k.all().groupby(["series", "level"]).sum()
