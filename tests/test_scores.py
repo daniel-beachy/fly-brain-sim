@@ -27,7 +27,13 @@ def test_hand_worked_values():
 
 def test_wide_interval_does_not_count():
     s = scores.score({**FULL, "water": [0, 80] * 15}, FULL)["water"]
-    assert s["score"] < 0.8 and s["high"] > 0.8 and scores.state(s) == "ok"
+    assert s["score"] < 0.8 and s["high"] > 0.8 and s["low"] > 0.2 and scores.state(s) == "ok"
+
+
+def test_interval_reaching_into_lost_is_unclear():
+    assert scores.state(dict(score=0.9, low=0.1, high=1.3)) == "unclear"
+    assert scores.state(dict(score=0.9, low=0.3, high=6)) == "unclear"
+    assert scores.state(dict(score=0.5, low=0.1, high=0.7)) == "drifts"
 
 
 def test_resting_rate_is_taken_off():

@@ -1,6 +1,6 @@
 "use strict";
 const BEH = [["sugar", "Sugar feeding"], ["bitter", "Bitter stops feeding"], ["water", "Water feeding"], ["grooming", "Antenna grooming"]];
-const STATE = { ok: ["ok", "Works"], drifts: ["drifts", "Drifts"], mixed: ["mixed", "Depends on the draw"], lost: ["lost", "Lost"], "not measurable": ["nm", "Can't be measured"] };
+const STATE = { ok: ["ok", "Works"], drifts: ["drifts", "Drifts"], mixed: ["mixed", "Mixed"], lost: ["lost", "Lost"], "not measurable": ["nm", "Can't be measured"] };
 const COLOR = { "As damaged": "var(--s1)", "Input topped up": "var(--s2)", "With background activity": "var(--s3)" };
 const TOP = 1.5; // the scale ends here; higher scores are drawn at the edge and written out
 const $ = id => document.getElementById(id);
@@ -40,7 +40,7 @@ function breakTable(d) {
       const states = l.points.map(q => q && q[b].state), bad = states.findIndex(s => s && s !== "ok");
       const good = bad < 0 ? p.levels[p.levels.length - 1] : p.levels[bad - 1];
       if (good) td.append(el("div", {}, dot("ok"), (bad < 0 ? "works at every level, to " : "works to ") + good));
-      if (x.mixed && !x.drifts && !x.not_measurable) td.append(el("div", {}, dot("mixed"), "depends on the draw from " + x.mixed));
+      if (x.mixed && !x.drifts && !x.not_measurable) td.append(el("div", {}, dot("mixed"), "mixed from " + x.mixed));
       if (x.drifts && x.drifts !== x.lost) td.append(el("div", {}, dot("drifts"), "drifts at " + x.drifts));
       if (x.lost) td.append(el("div", {}, dot("lost"), "lost at " + x.lost));
       if (x.not_measurable) td.append(el("div", {}, dot("not measurable"), "can't be measured at " + x.not_measurable));
@@ -140,7 +140,7 @@ function panelView(p) {
 
 fetch("data/results.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
   breakTable(d);
-  $("key").append(...Object.keys(STATE).map(s => el("li", {}, dot(s), { ok: "Works: score inside 0.8 to 1.25", drifts: "Drifts: outside that range", mixed: "Depends on the draw: the random draws disagree", lost: "Lost: below 0.2, or above 5", "not measurable": "Can't be measured: no feeding left for bitter to stop" }[s])));
+  $("key").append(...Object.keys(STATE).map(s => el("li", {}, dot(s), { ok: "Works: score inside 0.8 to 1.25", drifts: "Drifts: outside that range", mixed: "Mixed: the random tries disagree", lost: "Lost: below 0.2, or above 5", "not measurable": "Can't be measured: no feeding left for bitter to stop" }[s])));
   $("panels").append(...d.panels.map(panelView));
   $("simpler").append(head("Change", BEH.map(b => b[1])), el("tbody", {}, ...d.simpler.map(r => el("tr", {}, el("th", { scope: "row" }, r.name), ...BEH.map(([b]) => scoreCell(r.points && r.points[b]))))));
   $("params").append(head("Setting", ["Changed to", ...BEH.map(b => b[1])]), el("tbody", {}, ...d.params.flatMap(p => p.levels.map((lv, i) => el("tr", {},

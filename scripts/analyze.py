@@ -11,6 +11,7 @@ The rules are in docs/PLAN.md, "What counts as a result".
 import json, sys, warnings
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 
@@ -18,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fbs import scores
 from fbs.experiments import EXPERIMENTS
+
+LOCKED = 60  # Hz: with background activity MN9 either stays below this or fires at about 100 Hz for the whole trial
 
 
 def curves(exp):
@@ -30,7 +33,8 @@ def curves(exp):
         r = json.loads(f.read_text())
         for b, s in scores.score(r["readout_hz"], ref).items():
             rows.append(dict(series=v.series, level=v.level, draw=v.draw, behavior=b, **(s or dict(score=None, low=None, high=None)),
-                             state=scores.state(s), whole_brain_match=r["whole_brain_match"], active_1hz_sugar=r["active_1hz"].get("sugar_100", 0)))
+                             state=scores.state(s), whole_brain_match=r["whole_brain_match"], active_1hz_sugar=r["active_1hz"].get("sugar_100", 0),
+                             **(dict(locked_trials=np.mean([x > LOCKED for k in ("rest", "sugar_100", "water") for x in r["readout_hz"][k]])) if exp == "E7" else {})))
     return pd.DataFrame(rows)
 
 
@@ -59,8 +63,9 @@ def summary(c):
     for (series, level, b), g in c.groupby(["series", "level", "behavior"], sort=False):
         n = g.state.value_counts()
         rows.append(dict(series=series, level=level, behavior=b, median=g.score.median(), lowest=g.score.min(), highest=g.score.max(), draws=len(g),
-                         **{k: int(n.get(s, 0)) for k, s in (("work", "ok"), ("drift", "drifts"), ("lost", "lost"), ("not_measurable", "not measurable"))},
-                         whole_brain_match=g.whole_brain_match.median(), active_1hz_sugar=g.active_1hz_sugar.median()))
+                         **{k: int(n.get(s, 0)) for k, s in (("work", "ok"), ("drift", "drifts"), ("lost", "lost"), ("not_measurable", "not measurable"), ("unclear", "unclear"))},
+                         whole_brain_match=g.whole_brain_match.median(), active_1hz_sugar=g.active_1hz_sugar.median(),
+                         **(dict(locked_trials=g.locked_trials.mean()) if "locked_trials" in g else {})))
     return pd.DataFrame(rows)
 
 

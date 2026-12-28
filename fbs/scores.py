@@ -66,14 +66,18 @@ def score(readouts, ref=None, n=4000, seed=0):
 
 
 def state(s):
-    """'ok', 'drifts' or 'lost'. Drifting and losing count only if the whole interval is outside the band."""
+    """'ok', 'drifts', 'lost', 'unclear' or 'not measurable'.
+
+    Drifting and losing count only if the whole interval is outside the band. If neither is shown but the interval still
+    reaches into the lost range, the runs can't tell, and it is not called working.
+    """
     if s is None:
         return "not measurable"
     if (s["score"] < LOST[0] and s["high"] < LOST[0]) or (s["score"] > LOST[1] and s["low"] > LOST[1]):
         return "lost"
     if (s["score"] < DRIFT[0] and s["high"] < DRIFT[0]) or (s["score"] > DRIFT[1] and s["low"] > DRIFT[1]):
         return "drifts"
-    return "ok"
+    return "unclear" if s["low"] < LOST[0] or s["high"] > LOST[1] else "ok"
 
 
 def agreed(draws):
