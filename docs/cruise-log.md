@@ -4,5 +4,8 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 
 2026-12-21 07:22 UTC | start | C0 | lock
 2026-12-21 07:25 UTC | end | C0 | done: setup A (pixi) worked; check_setup.py PASS, MN9 66.3 Hz, 352 active; 5.6 s per trial, 1.5 GB peak; measurements in CLOUD.md
+2026-12-28 13:06 UTC | lock | C1
+2026-12-28 13:54 UTC | done | C1 | All 27 conditions, 30 trials each. Cloud equals the Mac run in every number compared (MN9, active neurons, total spikes, dose curve), and agrees with the authors within 1.4 standard errors, correlation 0.999 or more. 6.8 s a trial with 3 processes. results/cloud_repro.md. Not checked: only five conditions have published spike files to compare with
+2026-12-28 13:54 UTC | lock | C2
 
 ## For the owner

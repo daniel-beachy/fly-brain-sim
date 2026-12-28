@@ -84,7 +84,7 @@ Measured on the Mac (M1 Pro). The cloud is about 1.8 times slower (C0).
 | Peak memory per process | 1.2 to 1.6 GB with the compact data (2.9 GB with the authors' original file) |
 | One battery (8 conditions × 10 trials) | about 5 minutes per process |
 
-**Does it fit in 16 GB?** Yes, easily: memory is not the limit. CPU is: run at most 3 simulations at once on 4 vCPU, leaving one core for the agent. Expected throughput is about 20 batteries an hour with 3 at once (from C0's single-process timing; C1 will measure it).
+**Does it fit in 16 GB?** Yes, easily: memory is not the limit. CPU is: run at most 3 simulations at once on 4 vCPU, leaving one core for the agent. Expected throughput is about 20 batteries an hour with 3 at once (C1 measured 6.8 s a trial with 3 at once).
 
 Disk: about 0.1 GB of repo, 2.4 GB of environment on Linux (1.2 GB on the Mac), and results of a few MB per experiment.
 
