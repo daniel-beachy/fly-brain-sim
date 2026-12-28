@@ -19,6 +19,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 14:51 UTC | done | C8 | results/E5 and E6. Leaving out the delay or the refractory period, or time steps up to 1 ms, changes nothing past the drift line. Leaving out the synaptic filter doubles the sugar response and lets activity spread. A 25% higher threshold loses water feeding, 50% loses sugar too
 2026-12-28 14:51 UTC | lock | C9
 2026-12-28 15:22 UTC | lock | C9 | refreshed, E7 running
+2026-12-28 15:27 UTC | lock | C9 | refreshed, E7 running
 
 ## For the owner
 
