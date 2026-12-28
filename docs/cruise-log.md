@@ -26,6 +26,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 17:27 UTC | lock | C10
 2026-12-28 17:44 UTC | done | C10 | scripts/analyze.py writes the break-point table, results/summary.csv, breaks.csv and facts.json; docs/RESULTS.md says what was found, how sure, and what it doesn't show. A fresh subagent checked every claim twice; 6 were wrong and about 20 went too far, all fixed. It also corrects my C9 line: whether wrong signs hurt more with background activity is unclear from 3 draws. checks.md is complete
 2026-12-28 17:44 UTC | lock | C11
+2026-12-28 17:47 UTC | done | C11 | Live at https://daniel-beachy.github.io/fly-brain-sim/, workflow green. Seen at 1440, 1024 and 375 px, light and dark, on the live site; slider by keyboard and click, tooltips, tables and a failed load tried. The first publish lacked its data file because .gitignore had data/ in it; fixed and published again. A fresh clone rebuilds every table and the page's data identically. C12 is next: results/raw is git-ignored, so the neuron-type summary needs its E1 variants run again (about 15 minutes). Merged wip-C2 to C11 branches can't be deleted from the cloud. Not tried on a real phone, Safari or Firefox. Subagents: 1 Opus (checked the claims twice)
 
 ## For the owner
 
