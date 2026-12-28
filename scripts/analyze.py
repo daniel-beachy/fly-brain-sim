@@ -5,7 +5,7 @@
 
 Writes results/<experiment>/curves.csv (one line per variant and behavior) and breaks.csv (one per series and
 behavior), and over all experiments results/summary.csv (one line per series, level and behavior: the middle draw, the
-range over draws, and how many draws work, drift or are lost), results/breaks.csv, and the table in docs/RESULTS.md.
+range over draws, and how many draws work, drift or are lost), results/breaks.csv, results/facts.json, and the table in docs/RESULTS.md.
 The rules are in docs/PLAN.md, "What counts as a result".
 """
 import json, sys, warnings
@@ -17,7 +17,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from fbs import scores
+from fbs import data, scores
 from fbs.experiments import EXPERIMENTS
 
 LOCKED = 60  # Hz: MN9 above this without any stimulus counts as firing at rest (E7)
@@ -50,8 +50,10 @@ def breaks(c):
         d, l = first(("drifts", "lost")), first(("lost",))
         # the draws disagree here: too few still work, and too few have drifted or can't be measured
         mixed = next((x for x in levels if all(n[s][x] < need for s in (("ok",), ("drifts", "lost"), ("not measurable",)))), None)
+        off = g[(g.level == d) & g.state.isin(["drifts", "lost"])].score if d is not None else None
+        way = None if off is None else "up" if (off > 1).all() else "down" if (off < 1).all() else "either way"
         at = levels.index(d) if d is not None else len(levels)
-        rows.append(dict(series=series, behavior=b, mixed_at=mixed, drifts_at=d, lost_at=l, not_measurable_at=first(("not measurable",)),
+        rows.append(dict(series=series, behavior=b, mixed_at=mixed, drifts_at=d, direction=way, lost_at=l, not_measurable_at=first(("not measurable",)),
                          ok_again_at=next((x for x in levels[at + 1:] if n[("ok",)][x] >= need), None),
                          tested_up_to=levels[-1]))
     return pd.DataFrame(rows)
@@ -74,22 +76,47 @@ HEADLINE = [("dead", "Dead neurons", "{:.0%}"), ("missed_synapses", "Missed syna
             ("coarse_rescaled", "Coarser strengths, input topped up", "{:.0f}"), ("flip", "Switched connections", "{:.0%}"), ("flip_neuron", "Switched neurons", "{:.0%}")]
 
 
-def headline(b, s):
+def facts(c):
+    """A few more figures that docs/RESULTS.md quotes: results/facts.json."""
+    out = {}
+    for name, d in (("quiet", c[c.experiment != "E7"]), ("noisy", c[c.experiment == "E7"])):
+        ok = d[d.state == "ok"]
+        out[f"working_scores_{name}"] = len(ok)
+        out[f"unclear_scores_{name}"] = int((d.state == "unclear").sum())
+        out[f"working_scores_outside_band_{name}"] = int(((ok.score < scores.DRIFT[0]) | (ok.score > scores.DRIFT[1])).sum())
+    d = c[(c.experiment != "E7") & (c.draw > 0)]
+    every = d.assign(k=d.state == "ok").groupby(["series", "level", "draw"]).k.all().groupby(["series", "level"]).sum()
+    out["draws_in_which_all_four_behaviors_work"] = {s: {f"{x:g}": int(n) for (_, x), n in g.items()} for s, g in every.groupby("series")}
+    up = d[(d.behavior == "sugar") & (d.state == "drifts")]
+    out["sugar_drifts_up_and_down"] = {s: {f"{x:g}": [int((h.score > 1).sum()), int((h.score < 1).sum())] for x, h in g.groupby("level")} for s, g in up.groupby("series")}
+    w = data.full_model().w
+    out["connections_with_one_synapse"], out["synapses_per_connection"] = round(float((abs(w) == 1).mean()), 3), round(float(abs(w).mean()), 2)
+    return out
+
+
+def headline(b):
     """The break-point table as Markdown."""
     L = ["| Damage | Sugar | Bitter blocking | Water | Grooming |", "|---|---|---|---|---|"]
     for series, name, fmt in HEADLINE:
+        if series not in set(b.series):
+            continue
         cells = []
         for beh in scores.BEHAVIORS:
             r = b[(b.series == series) & (b.behavior == beh)].iloc[0]
             f = lambda x: fmt.format(x)
-            t = [f"{w} {f(r[k])}" for w, k in (("drifts", "drifts_at"), ("lost", "lost_at")) if pd.notna(r[k])]
-            if pd.notna(r.drifts_at) and r.drifts_at == r.lost_at:
-                t = t[1:]
-            if pd.notna(r.mixed_at) and pd.isna(r.drifts_at):
-                t.append(f"draws disagree from {f(r.mixed_at)}")
+            t = []
+            if pd.notna(r.drifts_at) and r.drifts_at != r.lost_at:
+                t.append(f"drifts {r.direction} at {f(r.drifts_at)}")
+            if pd.notna(r.lost_at):
+                t.append(f"lost at {f(r.lost_at)}")
+            if pd.notna(r.mixed_at):  # in its place among the breaks, from mild to severe
+                before = [x for x in (r.drifts_at, r.lost_at) if pd.notna(x) and x < r.mixed_at]
+                t.insert(len(set(before)), f"draws disagree from {f(r.mixed_at)}")
+            if pd.notna(r.ok_again_at):
+                t.append(f"(but works at {f(r.ok_again_at)})")
             if pd.notna(r.not_measurable_at):
                 t.append(f"not measurable at {f(r.not_measurable_at)}")
-            cells.append(", ".join(t) or f"holds to {f(r.tested_up_to)}")
+            cells.append(", ".join(t) or f"works up to {f(r.tested_up_to)}")
         L.append(f"| {name} | " + " | ".join(cells) + " |")
     return "\n".join(L)
 
@@ -106,20 +133,22 @@ def main():
         b.to_csv(out / "breaks.csv", index=False)
         print(exp, f"{c.groupby(['series', 'level', 'draw']).ngroups} of {len(EXPERIMENTS[exp])} variants")
         print(b.to_string(index=False))
-        everything.append((exp, summary(c), b))
+        everything.append((exp, summary(c), b, c))
     if len(sys.argv) > 1:
         return
     warnings.filterwarnings("ignore", "The behavior of DataFrame concatenation")
     s, b = (pd.concat([x[i].assign(experiment=x[0]) for x in everything]) for i in (1, 2))
     s.round(3).to_csv(ROOT / "results/summary.csv", index=False)
     b.to_csv(ROOT / "results/breaks.csv", index=False)
+    c = pd.concat([x[3].assign(experiment=x[0]) for x in everything if x[0] != "checks"])
+    (ROOT / "results/facts.json").write_text(json.dumps(facts(c), indent=1) + "\n")
     doc = ROOT / "docs/RESULTS.md"
     if doc.exists():
         t = doc.read_text()
         for tag, keep in (("quiet", b.experiment != "E7"), ("noisy", b.experiment == "E7")):
             x, y = f"<!-- {tag} table, written by scripts/analyze.py -->\n", f"\n<!-- end of {tag} table -->"
             if x in t and keep.any():
-                t = t[:t.index(x) + len(x)] + headline(b[keep], s) + t[t.index(y):]
+                t = t[:t.index(x) + len(x)] + headline(b[keep]) + t[t.index(y):]
         doc.write_text(t)
 
 

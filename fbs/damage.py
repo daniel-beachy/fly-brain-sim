@@ -1,7 +1,8 @@
 """Kinds of damage. A variant is a list of steps, each a dict with a "kind" and its settings, applied in order.
 
 Random damage takes a "draw" number. Within one draw the levels are nested: every neuron that is dead at 5% is also
-dead at 10%, so a curve over levels follows one growing injury and not a new one at each level.
+dead at 10%, so a curve over levels follows one growing injury and not a new one at each level. The exception is
+drop_synapses, where every level is a new random choice.
 Stimulated and readout neurons (battery.protected) are never removed, and their own output signs are never switched.
 """
 from dataclasses import fields

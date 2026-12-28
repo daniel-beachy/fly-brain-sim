@@ -17,23 +17,23 @@
 </div>
 <section aria-labelledby="h-table">
 <h2 id="h-table">Where each behavior breaks</h2>
-<p>The first damage level at which a behavior <b>drifts</b> (its score leaves 0.8 to 1.25, where 1 is the undamaged model) and at which it is <b>lost</b> (below 0.2).</p>
+<p>The first damage level at which a behavior <b>drifts</b> (its score leaves 0.8 to 1.25, where 1 is the undamaged model) and at which it is <b>lost</b> (below 0.2). This is for a quiet brain, without background activity.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table of break points"><table id="breaks"></table></div>
 <p id="table-note" class="small"></p>
 </section>
 <section id="findings" aria-labelledby="h-findings"><h2 id="h-findings">What stands out</h2>
 <ul>
-<li><b>It needs enough input, not every synapse.</b> Miss 30% of all synapses at random and sugar feeding is gone in nine of nine tries. Miss half, but strengthen the rest so every neuron gets as much input as before, and sugar feeding is as good as new, nine times out of nine.</li>
-<li><b>About one neuron in ten can die.</b> At that point each behavior still works in at least six of nine tries. Beyond it, which neurons die matters more than how many.</li>
-<li><b>Wrong signs hurt most.</b> Turn 10% of the connections from exciting to inhibiting or back, and sugar feeding drifts or fails in seven of nine tries.</li>
-<li><b>Rough strengths will do.</b> With eight standard strengths in place of exact synapse counts, the model still feeds on sugar and water. With four it doesn't do so properly.</li>
+<li><b>Sugar feeding needs enough input, not every synapse.</b> Miss 30% of all synapses at random and sugar feeding is gone in nine of nine tries. Miss half, but strengthen the rest so every neuron gets as much input as before, and it works in nine of nine. Water and grooming are less forgiving.</li>
+<li><b>About one neuron in ten can die.</b> Each behavior then still works in at least six of nine tries, though all four together only in five. Which neurons die matters a lot.</li>
+<li><b>Wrong signs do a lot of harm.</b> A connection either excites or inhibits its target. Switch 10% of them to the other kind, and sugar feeding drifts or fails in seven of nine tries.</li>
+<li><b>Rough strengths will do for feeding.</b> With eight standard strengths in place of exact synapse counts, the model still feeds on sugar and water. With four, both drift, and grooming already does with eight.</li>
+<li><b>A brain that is never quiet can miss more.</b> Add random background activity, as real brains have, and feeding still works in three of three tries with 30% of the synapses missed. The green dots in the charts below show those runs.</li>
 </ul>
-<!--NOISE-->
 <p>This is about when the <em>model</em> stops matching itself, not about real flies. A living brain can adapt to damage; this model can't.</p>
 </section>
 <section aria-labelledby="h-panels">
 <h2 id="h-panels">Damage it yourself</h2>
-<p>Move a slider to step through the levels that were run. Nothing is simulated in your browser: every point comes from real runs. Random damage was done nine times with different random picks (three times with background activity); the number is the middle one, and the shaded range and thin black line cover all of them. The scale ends at 1.5; higher scores sit at the edge.</p>
+<p>Move a slider to step through the levels that were run. Nothing is simulated in your browser: every point comes from real runs. Random damage was done nine times with different random picks (three times with background activity); the number is the middle one, and the shaded range and thin line over each bar cover all of them. The scale ends at 1.5; higher scores sit at the edge. The colored mark counts tries, so it can differ from what the middle number suggests: tries that drift up and down can average out.</p>
 <ul id="key" class="key"></ul>
 <div id="panels"></div>
 </section>
@@ -52,7 +52,7 @@
 <li><b>Water feeding:</b> 18 water-sensing neurons, also read at MN9.</li>
 <li><b>Antenna grooming:</b> two groups of touch neurons on the antenna. One should trigger grooming and the other shouldn't; the score is the difference at aBN1, a neuron that starts it.</li>
 </ul>
-<p>Every version ran 30 simulated trials of one second per stimulus. A break counts only if the whole 95% range of the score is outside the band, and for random damage only if at least two thirds of the tries agree. The neurons that are stimulated or read out were never removed. Where "input topped up" appears, the surviving connections were strengthened until each neuron received its original total.</p>
+<p>Every version ran 30 simulated trials of one second per stimulus. A break counts only if the whole 95% range of the score is outside the band, and for random damage only if at least two thirds of the tries agree. So "works" means "not shown to be broken". The neurons that are stimulated or read out were never removed. Where "input topped up" appears, the surviving connections were strengthened until each neuron received its original total. The runs with background activity add random jitter to every neuron and are compared with the undamaged model with the same jitter; they are rougher, with three tries and ten trials each.</p>
 <p><a href="https://github.com/daniel-beachy/fly-brain-sim/blob/main/docs/RESULTS.md">All results in words</a>, <a href="https://github.com/daniel-beachy/fly-brain-sim/blob/main/results/checks.md">the checks</a> and <a href="https://github.com/daniel-beachy/fly-brain-sim/tree/main/results">the numbers</a> are in the repository.</p>
 
 </section>
