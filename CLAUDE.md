@@ -19,8 +19,8 @@ Runs the published whole-brain fruit fly model (Shiu et al., Nature 2024), degra
 
 - `scripts/compare_kernel.py`: runs the same conditions on the compiled kernel and compares every spike count.
 - `scripts/run_reference.py`: the behavior battery on the undamaged model (`results/battery_full.json`). Every score is measured against it, so run it again, and every experiment too, if the battery's conditions, seeds or trials change.
-- `scripts/run_experiment.py <E1 ... E7, checks>`: runs an experiment's variants, 3 at a time; skips finished ones.
-- `scripts/analyze.py`, `scripts/write_checks.py`, `scripts/build_site_data.py`: scores and break points, `results/checks.md`, and the page's data. Run them in that order after new results.
+- `scripts/run_experiment.py <E1 ... E8, checks>`: runs an experiment's variants, 3 at a time; skips finished ones.
+- `scripts/analyze.py`, `scripts/analyze_extra.py`, `scripts/write_checks.py`, `scripts/build_site_data.py`: scores and break points (E8's extra draws count in E1, E2 and E4), sugar curves and neuron types, `results/checks.md`, and the page's data. Run them in that order after new results.
 - `pixi run pytest`: before every commit that changes code.
 
 ## Experiment code (`fbs/`)

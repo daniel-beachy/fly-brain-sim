@@ -89,7 +89,7 @@ def main():
           "It ran 3 trials, so its own scores carry an error of several hundredths.", "",
           "| Connections kept | Share | Ours, 3 trials | Ours, 30 trials | `flylite` | Difference (30 trials) |", "|---|---|---|---|---|---|"]
     L += [f"| {l} | {s:.1%} | {x:.2f} | {y:.2f} | {f:.2f} | {y - f:+.2f}{'' if abs(y - f) <= 0.1 else ' (over 0.1)'} |" for l, s, x, y, f in T]
-    L += ["", "## 7. Spread", "", "Every score in `results/E*/curves.csv` has a 95% interval from resampling trials, and random damage lists its 3 draws separately.", ""]
+    L += ["", "## 7. Spread", "", "Every score in `results/E*/curves.csv` has a 95% interval from resampling trials, and random damage lists every draw separately.", ""]
     extra = ROOT / "results/checks_noise.md"  # written with E7
     if extra.exists():
         L += [extra.read_text().rstrip(), ""]

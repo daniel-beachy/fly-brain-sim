@@ -86,6 +86,7 @@ def facts(c):
         out[f"working_scores_{name}"] = len(ok)
         out[f"unclear_scores_{name}"] = int((d.state == "unclear").sum())
         out[f"working_scores_outside_band_{name}"] = int(((ok.score < scores.DRIFT[0]) | (ok.score > scores.DRIFT[1])).sum())
+        out[f"working_scores_range_{name}"] = [round(ok.score.min(), 2), round(ok.score.max(), 2)]
     d = c[(c.experiment != "E7") & (c.draw > 0)]
     every = d.assign(k=d.state == "ok").groupby(["series", "level", "draw"]).k.all().groupby(["series", "level"]).agg(["sum", "size"])
     out["draws_in_which_all_four_behaviors_work"] = {s: {f"{x:g}": f"{r['sum']} of {r['size']}" for (_, x), r in g.iterrows()} for s, g in every.groupby("series")}

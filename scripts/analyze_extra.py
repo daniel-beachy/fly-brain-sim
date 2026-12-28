@@ -26,6 +26,9 @@ from fbs.experiments import DRAWS, EXPERIMENTS
 
 OUT = ROOT / "results"
 FIRST = {"dead": "E1", "dead_rescaled": "E1", "flip": "E2", "flip_neuron": "E2", "missed_synapses": "E4", "missed_synapses_rescaled": "E4", "weight_noise": "E4"}
+CURVES = [("undamaged", 0, "None"), ("missed_synapses", 0.2, "20% of synapses missed"), ("threshold_higher", 1.25, "Threshold 25% further away"),
+          ("dead", 0.35, "35% of neurons dead"), ("dead_rescaled", 0.35, "35% of neurons dead, input topped up"), ("flip", 0.1, "10% of connections switched"),
+          ("flip_neuron", 0.2, "20% of neurons switched"), ("weight_noise", 1, "Strengths off by 100%")]  # the rows shown in docs/RESULTS.md
 STIMULI = {"sugar_100": "neu_sugar", "water": "neu_water", "jonCE_100": "neu_JON_CE"}
 MD5 = {"fafb_classification.csv.gz": "ab631fe049b8988aa99aaf9753997150", "fafb_cell_types.csv.gz": "bebc5a6c8f160c805e9f5adbe9c9ac46"}
 
@@ -108,6 +111,15 @@ def sugar_curve():
     out.mkdir(exist_ok=True)
     t = pd.DataFrame(rows)
     t.round(3).to_csv(out / "curve.csv", index=False)
+    doc = ROOT / "docs/RESULTS.md"
+    text = doc.read_text()
+    x, y = "<!-- sugar table, written by scripts/analyze_extra.py -->\n", "\n<!-- end of sugar table -->"
+    if x in text:
+        L = ["| Damage | Sugar 40 Hz | 60 Hz | 100 Hz | 200 Hz |", "|---|---|---|---|---|"]
+        for s, level, name in CURVES:
+            r = t[(t.series == s) & (t.level == level)].iloc[0]
+            L.append(f"| {name} | " + " | ".join(f"{r[f'mn9_{h}']:.0f}" for h in hz) + " |")
+        doc.write_text(text[:text.index(x) + len(x)] + "\n".join(L) + text[text.index(y):])
     return t
 
 
@@ -184,7 +196,7 @@ def neuron_types():
     k = (k.rate / k.base).unstack()
     pairs = [("motor", "central"), ("descending", "central"), ("motor", "descending")]
     pd.DataFrame([dict(condition=c, level=x, lower=p, higher=q, draws=len(g), draws_lower=int((g[p] < g[q]).sum()), median_difference=(g[p] - g[q]).median())
-                  for p, q in pairs for (c, x), g in k.groupby(level=["condition", "level"])]).round(3).to_csv(out / "class_against_class.csv", index=False)
+                  for p, q in pairs for (c, x), g in k[[p, q]].dropna().groupby(level=["condition", "level"])]).round(3).to_csv(out / "class_against_class.csv", index=False)
     typed = a[a.cell_type.notna()]
     types = typed.groupby(["condition", "level", "draw", "cell_type", "super_class"]).agg(base=("base", "sum"), rate=("rate", "sum")).reset_index()
     types["kept"] = types.rate / types.base

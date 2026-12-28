@@ -1,7 +1,4 @@
 condition,level,lower,higher,draws,draws_lower,median_difference
-jonCE_100,0.1,motor,central,18,0,
-jonCE_100,0.2,motor,central,18,0,
-jonCE_100,0.35,motor,central,18,0,
 sugar_100,0.1,motor,central,18,15,-0.084
 sugar_100,0.2,motor,central,18,15,-0.151
 sugar_100,0.35,motor,central,18,15,-0.276
@@ -17,9 +14,6 @@ sugar_100,0.35,descending,central,18,11,-0.065
 water,0.1,descending,central,18,12,-0.04
 water,0.2,descending,central,18,14,-0.158
 water,0.35,descending,central,18,15,-0.203
-jonCE_100,0.1,motor,descending,18,0,
-jonCE_100,0.2,motor,descending,18,0,
-jonCE_100,0.35,motor,descending,18,0,
 sugar_100,0.1,motor,descending,18,14,-0.168
 sugar_100,0.2,motor,descending,18,14,-0.17
 sugar_100,0.35,motor,descending,18,15,-0.133

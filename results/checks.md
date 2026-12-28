@@ -52,7 +52,7 @@ Sugar feeding score (full model = 1) after removing weak or random connections, 
 
 ## 7. Spread
 
-Every score in `results/E*/curves.csv` has a 95% interval from resampling trials, and random damage lists its 3 draws separately.
+Every score in `results/E*/curves.csv` has a 95% interval from resampling trials, and random damage lists every draw separately.
 
 ## 8. Background activity: **pass**
 

@@ -2,9 +2,17 @@
  "working_scores_quiet": 1856,
  "unclear_scores_quiet": 0,
  "working_scores_outside_band_quiet": 122,
+ "working_scores_range_quiet": [
+  0.69,
+  1.31
+ ],
  "working_scores_noisy": 138,
  "unclear_scores_noisy": 12,
  "working_scores_outside_band_noisy": 41,
+ "working_scores_range_noisy": [
+  0.65,
+  3.57
+ ],
  "draws_in_which_all_four_behaviors_work": {
   "dead": {
    "0.005": "9 of 9",
