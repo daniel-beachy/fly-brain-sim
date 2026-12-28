@@ -19,14 +19,14 @@
 <h2 id="h-table">Where each behavior breaks</h2>
 <p>The first damage level at which a behavior <b>drifts</b> (its score leaves 0.8 to 1.25, where 1 is the undamaged model) and at which it is <b>lost</b> (below 0.2). This is for a quiet brain, without background activity.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Table of break points"><table id="breaks"></table></div>
-<p id="table-note" class="small"></p>
+<p id="table-note" class="small">Mixed: the random tries disagree, and no outcome has two thirds of them.</p>
 </section>
 <section id="findings" aria-labelledby="h-findings"><h2 id="h-findings">What stands out</h2>
 <ul>
 <li><b>Sugar feeding needs enough input, not every synapse.</b> Miss 30% of all synapses at random and sugar feeding is gone in nine of nine tries. Miss half, but strengthen the rest so every neuron gets as much input as before, and it works in 27 of 27. Water and grooming are less forgiving.</li>
 <li><b>With one neuron in ten dead, most behaviors usually hold.</b> Sugar feeding still works in 19 of 27 tries, but water feeding in only 15, and all four behaviors together in 12. Which neurons die matters a lot.</li>
 <li><b>Wrong signs do a lot of harm.</b> A connection either excites or inhibits its target. Switch 10% of them to the other kind, and sugar feeding drifts or fails in 21 of 27 tries.</li>
-<li><b>Stronger sugar can make up for missing synapses.</b> With 20% missed, the model ignores a faint taste it would normally just notice. Double the sugar the other tests use, and its response is back to 86% of normal.</li>
+<li><b>Stronger sugar largely makes up for missing synapses.</b> With 20% missed, the model ignores a faint taste it would normally just notice. With sugar twice as strong as in the other tests, it responds at 86% of the normal rate for that strength.</li>
 <li><b>Rough strengths will do for feeding.</b> With eight standard strengths in place of exact synapse counts, the model still feeds on sugar and water. With four, both drift, and grooming already does with eight.</li>
 <li><b>A brain that is never quiet can miss more.</b> Add random background activity, as real brains have, and feeding still works in three of three tries with 30% of the synapses missed. The green dots in the charts below show those runs.</li>
 </ul>

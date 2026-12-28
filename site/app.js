@@ -40,7 +40,7 @@ function breakTable(d) {
       const states = l.points.map(q => q && q[b].state), bad = states.findIndex(s => s && s !== "ok");
       const good = bad < 0 ? p.levels[p.levels.length - 1] : p.levels[bad - 1];
       if (good) td.append(el("div", {}, dot("ok"), (bad < 0 ? "works at every level, to " : "works to ") + good));
-      if (x.mixed && !(x.drifts || x.lost || x.not_measurable)) td.append(el("div", {}, dot("mixed"), "mixed from " + x.mixed));
+      if (x.mixed) td.append(el("div", {}, dot("mixed"), "mixed from " + x.mixed));
       if (x.drifts && x.drifts !== x.lost) td.append(el("div", {}, dot("drifts"), "drifts at " + x.drifts));
       if (x.lost) td.append(el("div", {}, dot("lost"), "lost at " + x.lost));
       if (x.not_measurable) td.append(el("div", {}, dot("not measurable"), "can't be measured at " + x.not_measurable));
