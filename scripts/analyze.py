@@ -31,10 +31,10 @@ def curves(exp):
 
 
 def breaks(c):
-    """First level, going away from the full model, where at least 2 of 3 draws (or the only run) drift or are lost."""
+    """First level, going away from the full model, where at least two thirds of the draws (or the only run) drift or are lost."""
     rows = []
     for (series, b), g in c.groupby(["series", "behavior"], sort=False):
-        need = 2 if g.draw.max() else 1
+        need = scores.agreed(g.draw.nunique())
         levels = list(dict.fromkeys(g.level))  # in the order of the experiment, mildest first
         n = {s: g[g.state.isin(s)].groupby("level").size().reindex(levels, fill_value=0)
              for s in (("drifts", "lost"), ("lost",), ("not measurable",), ("ok",))}

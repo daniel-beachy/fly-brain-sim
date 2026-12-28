@@ -54,7 +54,7 @@ def points(c, series, level):
         if g.empty:
             return None
         n = len(g)
-        need = 2 if n > 1 else 1
+        need = scores.agreed(n)
         lost, off, nm = (g.state == "lost").sum(), g.state.isin(["drifts", "lost"]).sum(), (g.state == "not measurable").sum()
         state = "not measurable" if nm >= need else "lost" if lost >= need else "drifts" if off >= need else "ok"
         v = g.dropna(subset=["score"])

@@ -64,6 +64,11 @@ def state(s):
     return "ok"
 
 
+def agreed(draws):
+    """How many draws must agree before a level counts: two thirds (2 of 3, 6 of 9); 1 when nothing is random."""
+    return -(-2 * draws // 3)
+
+
 def whole_brain_match(rates, trials, reference=None):
     """Correlation with the full model at sugar 100 Hz over the neurons active there, without the stimulated ones."""
     if reference is None:
