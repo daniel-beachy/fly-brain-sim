@@ -6,7 +6,7 @@
 Writes results/<experiment>/curves.csv (one line per variant and behavior) and breaks.csv (one per series and
 behavior), and over all experiments results/summary.csv (one line per series, level and behavior: the middle draw, the
 range over draws, and how many draws work, drift or are lost), results/breaks.csv, results/facts.json, and the table in docs/RESULTS.md.
-The rules are in docs/PLAN.md, "What counts as a result".
+The rules are in docs/PLAN.md, "What counts as a result". E1, E2 and E4 include the 18 more draws that E8 ran at some levels.
 """
 import json, sys, warnings
 from pathlib import Path
@@ -26,8 +26,10 @@ LOCKED = 60  # Hz: MN9 above this without any stimulus counts as firing at rest 
 def curves(exp):
     rows = []
     ref = scores.full(noisy=exp == "E7")["readout_hz"] if exp != "E7" or scores.NOISY.exists() else None
-    for v in EXPERIMENTS[exp]:
-        f = ROOT / "results" / exp / f"{v.name}.json"
+    own = {v.series for v in EXPERIMENTS[exp]}
+    more = [("E8", v) for v in EXPERIMENTS["E8"] if v.series in own] if exp in ("E1", "E2", "E4") else []  # 18 more draws at some levels
+    for folder, v in [(exp, v) for v in EXPERIMENTS[exp]] + more:
+        f = ROOT / "results" / folder / f"{v.name}.json"
         if not f.exists():
             continue
         r = json.loads(f.read_text())
@@ -42,19 +44,19 @@ def breaks(c):
     """First level, going away from the full model, where at least two thirds of the draws (or the only run) drift or are lost."""
     rows = []
     for (series, b), g in c.groupby(["series", "behavior"], sort=False):
-        need = scores.agreed(g.draw.nunique())
         levels = list(dict.fromkeys(g.level))  # in the order of the experiment, mildest first
+        need = {x: scores.agreed(n) for x, n in g.groupby("level").draw.nunique().items()}  # some levels have more draws
         n = {s: g[g.state.isin(s)].groupby("level").size().reindex(levels, fill_value=0)
              for s in (("drifts", "lost"), ("lost",), ("not measurable",), ("ok",))}
-        first = lambda s: next((x for x in levels if n[s][x] >= need), None)
+        first = lambda s: next((x for x in levels if n[s][x] >= need[x]), None)
         d, l = first(("drifts", "lost")), first(("lost",))
         # the draws disagree here: too few still work, and too few have drifted or can't be measured
-        mixed = next((x for x in levels if all(n[s][x] < need for s in (("ok",), ("drifts", "lost"), ("not measurable",)))), None)
+        mixed = next((x for x in levels if all(n[s][x] < need[x] for s in (("ok",), ("drifts", "lost"), ("not measurable",)))), None)
         off = g[(g.level == d) & g.state.isin(["drifts", "lost"])].score if d is not None else None
         way = None if off is None else "up" if (off > 1).all() else "down" if (off < 1).all() else "either way"
         at = levels.index(d) if d is not None else len(levels)
         rows.append(dict(series=series, behavior=b, mixed_at=mixed, drifts_at=d, direction=way, lost_at=l, not_measurable_at=first(("not measurable",)),
-                         ok_again_at=next((x for x in levels[at + 1:] if n[("ok",)][x] >= need), None),
+                         ok_again_at=next((x for x in levels[at + 1:] if n[("ok",)][x] >= need[x]), None),
                          tested_up_to=levels[-1]))
     return pd.DataFrame(rows)
 
@@ -84,9 +86,10 @@ def facts(c):
         out[f"working_scores_{name}"] = len(ok)
         out[f"unclear_scores_{name}"] = int((d.state == "unclear").sum())
         out[f"working_scores_outside_band_{name}"] = int(((ok.score < scores.DRIFT[0]) | (ok.score > scores.DRIFT[1])).sum())
+        out[f"working_scores_range_{name}"] = [round(ok.score.min(), 2), round(ok.score.max(), 2)]
     d = c[(c.experiment != "E7") & (c.draw > 0)]
-    every = d.assign(k=d.state == "ok").groupby(["series", "level", "draw"]).k.all().groupby(["series", "level"]).sum()
-    out["draws_in_which_all_four_behaviors_work"] = {s: {f"{x:g}": int(n) for (_, x), n in g.items()} for s, g in every.groupby("series")}
+    every = d.assign(k=d.state == "ok").groupby(["series", "level", "draw"]).k.all().groupby(["series", "level"]).agg(["sum", "size"])
+    out["draws_in_which_all_four_behaviors_work"] = {s: {f"{x:g}": f"{r['sum']} of {r['size']}" for (_, x), r in g.iterrows()} for s, g in every.groupby("series")}
     up = d[(d.behavior == "sugar") & (d.state == "drifts")]
     out["sugar_drifts_up_and_down"] = {s: {f"{x:g}": [int((h.score > 1).sum()), int((h.score < 1).sum())] for x, h in g.groupby("level")} for s, g in up.groupby("series")}
     w = data.full_model().w
@@ -123,7 +126,7 @@ def headline(b):
 
 def main():
     everything = []
-    for exp in sys.argv[1:] or EXPERIMENTS:
+    for exp in sys.argv[1:] or [e for e in EXPERIMENTS if e != "E8"]:
         c = curves(exp)
         if c.empty:
             continue
@@ -131,7 +134,7 @@ def main():
         c.round(4).to_csv(out / "curves.csv", index=False)
         b = breaks(c)
         b.to_csv(out / "breaks.csv", index=False)
-        print(exp, f"{c.groupby(['series', 'level', 'draw']).ngroups} of {len(EXPERIMENTS[exp])} variants")
+        print(exp, f"{c.groupby(['series', 'level', 'draw']).ngroups} variants")
         print(b.to_string(index=False))
         everything.append((exp, summary(c), b, c))
     if len(sys.argv) > 1:

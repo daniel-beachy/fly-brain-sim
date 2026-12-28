@@ -1,0 +1,56 @@
+{
+ "grooming_dead": {
+  "draws": 27,
+  "score_fell": 14,
+  "right_touch_kept_median_all": 1.15,
+  "fell_with_right_touch_below_80_percent": 1,
+  "fell_with_wrong_touch_above_5_hz": 14,
+  "wrong_touch_hz_median_where_fell": 20.5,
+  "wrong_touch_hz_undamaged": 0.5
+ },
+ "grooming_missed_synapses": {
+  "draws": 27,
+  "score_fell": 25,
+  "right_touch_kept_median_all": 0.56,
+  "fell_with_right_touch_below_80_percent": 25,
+  "fell_with_wrong_touch_above_5_hz": 0,
+  "wrong_touch_hz_median_where_fell": 1.5,
+  "wrong_touch_hz_undamaged": 0.5
+ },
+ "mn9_at_40_hz_where_sugar_works_dead_rescaled": {
+  "draws": 9,
+  "sugar_works": 3,
+  "lowest": 27.6,
+  "median": 35.8,
+  "highest": 36.4,
+  "undamaged": 4.4
+ },
+ "mn9_at_40_hz_where_sugar_works_weight_noise": {
+  "draws": 27,
+  "sugar_works": 16,
+  "lowest": 9.8,
+  "median": 27.8,
+  "highest": 44.9,
+  "undamaged": 4.4
+ },
+ "mn9_at_200_hz_dead": {
+  "quarter": 40.8,
+  "median": 66.9,
+  "three_quarters": 87.3
+ },
+ "mn9_at_200_hz_missed_synapses": {
+  "quarter": 77.6,
+  "median": 78.9,
+  "three_quarters": 82.0
+ },
+ "mn9_at_200_hz_flip": {
+  "quarter": 32.2,
+  "median": 63.8,
+  "three_quarters": 75.9
+ },
+ "mn9_at_200_hz_flip_neuron": {
+  "quarter": 28.1,
+  "median": 55.7,
+  "three_quarters": 85.9
+ }
+}

@@ -1,9 +1,9 @@
 series,behavior,mixed_at,drifts_at,direction,lost_at,not_measurable_at,ok_again_at,tested_up_to
 flip,sugar,0.05,0.1,down,0.25,,,0.25
-flip,bitter,0.05,,,,0.25,,0.25
+flip,bitter,0.1,,,,0.25,,0.25
 flip,water,0.05,0.1,down,0.25,,,0.25
 flip,grooming,0.05,0.1,down,,,,0.25
-flip_neuron,sugar,0.1,0.2,either way,0.35,,,0.35
-flip_neuron,bitter,0.2,,,,0.35,,0.35
-flip_neuron,water,0.1,0.2,down,0.2,,,0.35
+flip_neuron,sugar,0.1,0.2,either way,,,,0.35
+flip_neuron,bitter,0.1,,,,,,0.35
+flip_neuron,water,0.1,0.2,either way,,,,0.35
 flip_neuron,grooming,0.2,,,,,,0.35

@@ -6,6 +6,7 @@ is random) and its damage steps. Series that change a number both ways are split
 from dataclasses import dataclass
 
 DRAWS = tuple(range(1, 10))
+MORE_DRAWS = tuple(range(10, 28))  # E8: with the first nine, 27 per level
 NOISE = 3.0  # mV, the background activity of E7
 
 
@@ -21,8 +22,8 @@ class Variant:
         return f"{self.series}_{self.level:g}" + (f"_d{self.draw}" if self.draw else "")
 
 
-def _random(series, kind, key, levels, rescaled=False):
-    out = [Variant(series, x, d, ({"kind": kind, key: x, "draw": d},)) for x in levels for d in DRAWS]
+def _random(series, kind, key, levels, rescaled=False, draws=DRAWS):
+    out = [Variant(series, x, d, ({"kind": kind, key: x, "draw": d},)) for x in levels for d in draws]
     if rescaled:
         out += [Variant(series + "_rescaled", v.level, v.draw, v.steps + ({"kind": "rescale"},)) for v in out]
     return out
@@ -56,6 +57,19 @@ def _with_noise():
     return sorted((Variant(v.series, v.level, v.draw, v.steps + ({"kind": "neuron", "sigma": NOISE},)) for v in out), key=lambda v: v.draw)
 
 
+def _more_draws():
+    """E8: 18 new draws in a quiet brain at the levels where E1, E2 and E4 change their verdict or were one or two draws
+    away from it. The levels were chosen before any of these ran. Draws are the outer loop, so an interrupted run
+    still covers every level."""
+    r = lambda *a: _random(*a, draws=MORE_DRAWS)
+    top_up = lambda vs: [Variant(v.series + "_rescaled", v.level, v.draw, v.steps + ({"kind": "rescale"},)) for v in vs]
+    out = r("dead", "dead", "fraction", (0.1, 0.2, 0.35)) + top_up(r("dead", "dead", "fraction", (0.05, 0.1, 0.2))) + \
+        r("flip", "flip", "fraction", (0.05, 0.1, 0.25)) + r("flip_neuron", "flip_neuron", "fraction", (0.1, 0.2, 0.35)) + \
+        r("missed_synapses", "drop_synapses", "p", (0.1, 0.2)) + top_up(r("missed_synapses", "drop_synapses", "p", (0.3, 0.5))) + \
+        r("weight_noise", "weight_noise", "cv", (0.25, 0.5, 1.0))
+    return sorted(out, key=lambda v: v.draw)
+
+
 def _checks():
     """Sanity checks 4 to 6: the authors' weight test, flylite's edge removal, and the shuffle that must fail.
 
@@ -79,3 +93,4 @@ EXPERIMENTS = {
     "E6": _parameters(),
 }
 EXPERIMENTS["E7"] = _with_noise()
+EXPERIMENTS["E8"] = _more_draws()
