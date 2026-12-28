@@ -1,4 +1,6 @@
 """Sanity check 2: level 0 of every kind of damage is the full model; and each kind does what it says."""
+from math import erfc
+
 import numpy as np
 import pytest
 
@@ -92,3 +94,22 @@ def test_neuron_settings():
     assert spikes(filter=False) > 0
     with pytest.raises(TypeError):
         spikes(no_such_setting=1)
+
+
+def test_noise():
+    """Unconnected noisy neurons: silent at 0 mV, more spikes with more noise; and the random numbers are normal."""
+    m = Model(20000, np.empty(0, int), np.empty(0, int), np.empty(0))
+    rate = lambda **k: sim.run(damage.apply(m, [dict(kind="neuron", **k)], np.array([])), [], 3, 1).mean()
+    assert rate(sigma=0.0) == 0
+    a, b = rate(sigma=3.0), rate(sigma=4.0)
+    assert 0 < a < b
+    x = sim.normals(1, 25_600_000)
+    n = len(x)
+    assert abs(x.mean()) < 4 / n ** 0.5 and x.var() == pytest.approx(1, abs=4 * (2 / n) ** 0.5)
+    for at in (0.5, 1, 2, 3, 4):  # share beyond a value, against the normal curve, both sides
+        want = 0.5 * erfc(at / 2 ** 0.5)
+        for side in (x > at, x < -at):
+            assert side.mean() == pytest.approx(want, abs=4 * (want / n) ** 0.5 + 1e-7)
+    y = x[:25_600_000 // 256 * 256].reshape(-1, 256)  # no link between the numbers drawn together or one after the other
+    assert abs((y[:, :128] * y[:, 128:]).mean()) < 4 / (n / 2) ** 0.5 and abs((x[1:] * x[:-1]).mean()) < 4 / n ** 0.5
+    assert abs((y[1:] * y[:-1]).mean()) < 4 / n ** 0.5

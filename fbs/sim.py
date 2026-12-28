@@ -6,7 +6,7 @@ results/checks.md), about 20 times faster.
 import ctypes, hashlib, os, subprocess, tempfile
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
-from math import exp, log
+from math import exp, log, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +16,7 @@ FLAGS = ["-O3", "-ffast-math", "-fno-finite-math-only", "-march=native", "-std=c
 
 
 class _Params(ctypes.Structure):
-    _fields_ = [(k, ctypes.c_double) for k in ("g_decay", "v_const", "v_g", "v_v", "v_0", "v_th", "v_rst", "kick")] + \
+    _fields_ = [(k, ctypes.c_double) for k in ("g_decay", "v_const", "v_g", "v_v", "v_0", "v_th", "v_rst", "kick", "noise")] + \
                [("poi_one", ctypes.c_double * 2), ("poi_two", ctypes.c_double * 2)] + \
                [(k, ctypes.c_int32) for k in ("delay", "refractory", "steps", "direct")]
 
@@ -33,11 +33,13 @@ def kernel():
         tmp = tempfile.mktemp(dir=lib.parent, suffix=".so")
         subprocess.run([os.environ.get("CXX", "g++"), *FLAGS, str(src), "-o", tmp], check=True)
         os.replace(tmp, lib)  # safe when several processes compile at once
-    f = ctypes.CDLL(str(lib)).run_trial
+    lib = ctypes.CDLL(str(lib))
+    lib.normals.argtypes = [ctypes.c_uint64, ctypes.c_int64, ctypes.c_void_p]
+    f = lib.run_trial
     f.restype = ctypes.c_int64
     p = ctypes.c_void_p
-    f.argtypes = [p, ctypes.c_int32, p, p, p, ctypes.c_int32, p, p, p, ctypes.c_int64, p, p]
-    return f
+    f.argtypes = [p, ctypes.c_int32, p, p, p, ctypes.c_int32, p, p, p, ctypes.c_int64, ctypes.c_uint64, p, p]
+    return f, lib.normals
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,7 @@ class Neuron:
     w_syn: float = 0.275
     f_poi: float = 250.0
     dt: float = 0.1
+    sigma: float = 0.0  # background noise in mV, as in flylite: v gets sigma * sqrt(dt / t_mbr) * a normal number per step
     filter: bool = True  # False: a spike moves v at once by the total push it would have given through the filter
 
 
@@ -83,6 +86,9 @@ def coefficients(p: Neuron, rates, t_ms):
                 v_0=v_0, v_th=p.v_th * mV, v_rst=p.v_rst * mV, kick=p.w_syn * mV * p.f_poi,
                 delay=int(p.t_dly / p.dt + 0.5 + 1e-9), refractory=_steps(p.t_rfc, p.dt), steps=int(round(t_ms / p.dt)),
                 direct=not p.filter)
+    if p.sigma:
+        c.noise = p.sigma * mV * sqrt(dt / t_mbr)
+        c.g_decay, c.v_const, c.v_g, c.v_v = 1 - dt / tau, v_0 * dt / t_mbr, dt / t_mbr, 1 - dt / t_mbr
     for h, r in enumerate(rates):  # Brian2's binomial sampler with n = 1, its constants printed to 15 decimals
         P = r * dt
         q = 1.0 - P
@@ -104,10 +110,10 @@ def run(model: Model, groups, seed, trials, t_ms=1000.0):
     """
     if model.neuron.t_mbr == model.neuron.tau:
         raise ValueError("t_mbr equal to tau needs another formula")
-    f = kernel()
+    f = kernel()[0]
     groups = [(np.asarray(g, dtype=np.int64), float(r)) for g, r in groups if len(g)]
-    stim = np.concatenate([g for g, _ in groups])
-    grp = np.concatenate([np.full(len(g), h) for h, (g, _) in enumerate(groups)])
+    stim = np.concatenate([g for g, _ in groups]) if groups else np.empty(0, dtype=np.int64)
+    grp = np.repeat(np.arange(len(groups)), [len(g) for g, _ in groups])
     if len(np.unique(stim)) != len(stim):
         raise ValueError("a neuron is stimulated twice")
     o = stim_order(len(stim))
@@ -129,8 +135,15 @@ def run(model: Model, groups, seed, trials, t_ms=1000.0):
         need = len(stim) * c.steps + 1000
         u = np.concatenate([left, rng.rand(max(0, need - len(left)))])
         used = f(ctypes.byref(c), model.n, ptr.ctypes.data, post.ctypes.data, w.ctypes.data, len(stim),
-                 stim.ctypes.data, grp.ctypes.data, u.ctypes.data, len(u), counts[t].ctypes.data, ctypes.byref(awake))
+                 stim.ctypes.data, grp.ctypes.data, u.ctypes.data, len(u), seed * 100003 + t, counts[t].ctypes.data, ctypes.byref(awake))
         if used < 0:
             raise RuntimeError("ran out of random numbers")
         left = u[used:]
     return counts
+
+
+def normals(seed, m):
+    """The kernel's normal random numbers, for the tests."""
+    x = np.empty(-(-m // 256) * 256, dtype=np.float32)
+    kernel()[1](seed, len(x), x.ctypes.data)
+    return x[:m].astype(float)

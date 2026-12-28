@@ -5,12 +5,64 @@
 // (4) the random input kicks v of the stimulated neurons; (5) neurons that spiked are reset.
 // Input that reaches a neuron while it is refractory, or in the step in which it spikes, is lost.
 //
+// With background noise the neurons are stepped with Euler's method, as in flylite, plus a normal random step of v.
+//
 // Speed: a neuron that has never received anything is at rest, and all such neurons have the same v. They are
 // followed as one number, and only neurons that have been reached are stored and updated.
 #include <cstdint>
 #include <cstring>
 #include <vector>
 #include <algorithm>
+#include <cmath>
+
+// Normal random numbers, 256 at a time: xoshiro128+ in 16 independent lanes, then Box-Muller.
+struct Normals {
+    uint32_t s[4][16];
+    explicit Normals(uint64_t seed) {
+        for (int i = 0; i < 4; i++) for (int l = 0; l < 16; l++) {  // splitmix64
+            uint64_t z = (seed += 0x9e3779b97f4a7c15ULL);
+            z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL; z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
+            s[i][l] = (uint32_t)((z ^ (z >> 31)) >> 32);
+        }
+    }
+    void fill(float *out) {
+        uint32_t r[256];
+        for (int b = 0; b < 256; b += 16)
+            for (int l = 0; l < 16; l++) {
+                r[b + l] = s[0][l] + s[3][l];
+                const uint32_t t = s[1][l] << 9;
+                s[2][l] ^= s[0][l]; s[3][l] ^= s[1][l]; s[1][l] ^= s[2][l]; s[0][l] ^= s[3][l];
+                s[2][l] ^= t; s[3][l] = (s[3][l] << 11) | (s[3][l] >> 21);
+            }
+        // Box-Muller with its own log and sine, because calls to the maths library would stop the compiler from doing
+        // eight or more at a time. Errors stay below 4e-6. The angle is drawn in one quarter turn; two bits give the signs.
+        int32_t e[128], bits[128];
+        float u[128], m[128], x[128], y[128];
+        for (int i = 0; i < 128; i++) u[i] = ((int32_t)(r[i] >> 9) + 0.5f) * (1.0f / 8388608.0f);
+        std::memcpy(bits, u, sizeof u);
+        for (int i = 0; i < 128; i++) { e[i] = (bits[i] - 0x3f3504f3) >> 23; bits[i] -= e[i] * (1 << 23); }
+        std::memcpy(m, bits, sizeof m);
+        for (int i = 0; i < 128; i++) {
+            const float f = (m[i] - 1.0f) / (m[i] + 1.0f), f2 = f * f;
+            const float ln = e[i] * 0.69314718f + 2.0f * f * (1.0f + f2 * (0.33333333f + f2 * (0.2f + f2 * (0.14285714f + f2 * 0.11111111f))));
+            m[i] = -2.0f * ln;
+        }
+        for (int i = 0; i < 128; i++) m[i] = std::sqrt(m[i]);
+        for (int i = 0; i < 128; i++) {
+            x[i] = ((int32_t)(r[128 + i] >> 9) + 0.5f) * (1.57079633f / 8388608.0f);
+            y[i] = 1.57079633f - x[i];
+        }
+        for (float *q : {x, y})
+            for (int i = 0; i < 128; i++) {
+                const float a = q[i], a2 = a * a;
+                q[i] = a * (1.0f + a2 * (-1.66666667e-1f + a2 * (8.33333333e-3f + a2 * (-1.98412698e-4f + a2 * 2.75573192e-6f))));
+            }
+        for (int i = 0; i < 128; i++) {
+            out[i] = m[i] * x[i] * (1.0f - (float)((r[128 + i] >> 7) & 2));
+            out[128 + i] = m[i] * y[i] * (1.0f - (float)((r[128 + i] >> 6) & 2));
+        }
+    }
+};
 
 extern "C" {
 
@@ -19,6 +71,7 @@ struct Params {
     double v_const, v_g, v_v;  // v after one step = v_const + (v_g * g + v_v * v)
     double v_0, v_th, v_rst;
     double kick;             // jump of v for one random input event
+    double noise;            // standard deviation of the random step of v, 0 for a quiet brain
     double poi_one[2];       // the uniform number above which an input event happens, for the two input groups
     double poi_two[2];       // guard Brian2's sampler uses against rounding (a redraw)
     int32_t delay, refractory;  // in steps
@@ -31,7 +84,7 @@ struct Params {
 // uniforms: random numbers in order. Returns how many were used, or -1 if there were too few.
 int64_t run_trial(const Params *P, int32_t n, const int64_t *ptr, const int32_t *post, const double *w,
                   int32_t n_stim, const int32_t *stim, const int32_t *stim_group,
-                  const double *uniforms, int64_t n_uniforms, int32_t *counts, int32_t *n_awake)
+                  const double *uniforms, int64_t n_uniforms, uint64_t noise_seed, int32_t *counts, int32_t *n_awake)
 {
     const int32_t D = P->delay;
     std::vector<int32_t> slot(n, -1), who, last;
@@ -46,6 +99,10 @@ int64_t run_trial(const Params *P, int32_t n, const int64_t *ptr, const int32_t 
         return s;
     };
     for (int32_t k = 0; k < n_stim; k++) { is_stim[stim[k]] = 1; if (slot[stim[k]] < 0) wake(stim[k]); }
+    const bool noisy = P->noise > 0;
+    if (noisy) for (int32_t i = 0; i < n; i++) if (slot[i] < 0) wake(i);  // nobody is at rest
+    Normals normals(noise_seed);
+    float z[256];
     std::vector<std::vector<int32_t>> sent(D + 1);  // neurons that spiked, by step modulo D + 1
     std::vector<int32_t> refr, keep;                // slots that are refractory now
     std::vector<int32_t> spk;
@@ -66,6 +123,10 @@ int64_t run_trial(const Params *P, int32_t n, const int64_t *ptr, const int32_t 
                 const double g0 = G[s];
                 G[s] = a * g0;
                 V[s] = c + ((bg * g0) + (bv * V[s]));
+            }
+            if (noisy) {
+                normals.fill(z);
+                for (int32_t s = b; s < e; s++) V[s] += P->noise * z[s - b];
             }
         }
         for (int32_t s : refr)
@@ -116,5 +177,11 @@ int64_t run_trial(const Params *P, int32_t n, const int64_t *ptr, const int32_t 
     }
     *n_awake = (int32_t)who.size();
     return u;
+}
+
+// For the tests: m normal random numbers, m a multiple of 256.
+void normals(uint64_t seed, int64_t m, float *out) {
+    Normals z(seed);
+    for (int64_t i = 0; i < m; i += 256) z.fill(out + i);
 }
 }
