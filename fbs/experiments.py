@@ -5,7 +5,7 @@ is random) and its damage steps. Series that change a number both ways are split
 """
 from dataclasses import dataclass
 
-DRAWS = (1, 2, 3)
+DRAWS = tuple(range(1, 10))
 
 
 @dataclass(frozen=True)
@@ -52,8 +52,8 @@ def _checks():
     """
     return [Variant("weight_scale", f, 0, ({"kind": "scale_weights", "factor": f},)) for f in (0.8, 1.2)] + \
            [Variant("keep_strong", k + 1, 0, ({"kind": "keep_strong", "at_least": k + 1},)) for k in (1, 2, 3, 5, 10, 20)] + \
-           [Variant("keep_random", 0.5, d, ({"kind": "keep_random", "fraction": 0.5, "draw": d},)) for d in DRAWS] + \
-           [Variant("shuffle", 1, d, ({"kind": "shuffle", "draw": d},)) for d in DRAWS]
+           [Variant("keep_random", 0.5, d, ({"kind": "keep_random", "fraction": 0.5, "draw": d},)) for d in (1, 2, 3)] + \
+           [Variant("shuffle", 1, d, ({"kind": "shuffle", "draw": d},)) for d in (1, 2, 3)]
 
 
 EXPERIMENTS = {

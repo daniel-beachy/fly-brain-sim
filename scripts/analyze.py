@@ -31,17 +31,19 @@ def curves(exp):
 
 
 def breaks(c):
-    """First level, going away from the full model, where at least 2 of 3 draws (or the only run) drift or are lost."""
+    """First level, going away from the full model, where at least two thirds of the draws (or the only run) drift or are lost."""
     rows = []
     for (series, b), g in c.groupby(["series", "behavior"], sort=False):
-        need = 2 if g.draw.max() else 1
+        need = scores.agreed(g.draw.nunique())
         levels = list(dict.fromkeys(g.level))  # in the order of the experiment, mildest first
         n = {s: g[g.state.isin(s)].groupby("level").size().reindex(levels, fill_value=0)
              for s in (("drifts", "lost"), ("lost",), ("not measurable",), ("ok",))}
         first = lambda s: next((x for x in levels if n[s][x] >= need), None)
         d, l = first(("drifts", "lost")), first(("lost",))
+        # the draws disagree here: too few still work, and too few have drifted or can't be measured
+        mixed = next((x for x in levels if all(n[s][x] < need for s in (("ok",), ("drifts", "lost"), ("not measurable",)))), None)
         at = levels.index(d) if d is not None else len(levels)
-        rows.append(dict(series=series, behavior=b, drifts_at=d, lost_at=l, not_measurable_at=first(("not measurable",)),
+        rows.append(dict(series=series, behavior=b, mixed_at=mixed, drifts_at=d, lost_at=l, not_measurable_at=first(("not measurable",)),
                          ok_again_at=next((x for x in levels[at + 1:] if n[("ok",)][x] >= need), None),
                          tested_up_to=levels[-1]))
     return pd.DataFrame(rows)
