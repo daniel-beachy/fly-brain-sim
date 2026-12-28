@@ -13,6 +13,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 14:00 UTC | lock | C4
 2026-12-28 14:16 UTC | done | C4 | Curves and break points in results/E1, 9 random draws in place of 3 because which neurons die matters more than how many. Two thirds of the draws still feed normally up to 10% dead; sugar, water and grooming drift at 35%; none is lost in two thirds of the draws even at 50%. Bitter blocking can't be judged above 20% (draws disagree or there is no feeding left to block). Rescaled version also done
 2026-12-28 14:16 UTC | lock | C5
+2026-12-28 14:51 UTC | done | C5 | results/E2, 9 draws. Switched connections: behaviors hold to 2%, sugar, water and grooming drift at 10%, both feeding behaviors are lost at 25%. Switched neurons: hold to 5%, both feeding behaviors drift at 20% and are lost by 35%; grooming's draws disagree but never drift in two thirds. Added levels 20 and 35% for neurons because nothing broke in the planned range
 
 ## For the owner
 
