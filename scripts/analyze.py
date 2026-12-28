@@ -123,7 +123,7 @@ def headline(b):
 
 def main():
     everything = []
-    for exp in sys.argv[1:] or EXPERIMENTS:
+    for exp in sys.argv[1:] or [e for e in EXPERIMENTS if e != "E8"]:  # E8 adds draws to E1, E2 and E4: scripts/analyze_extra.py
         c = curves(exp)
         if c.empty:
             continue
