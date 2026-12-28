@@ -4,11 +4,12 @@ Every experiment here takes the whole-brain model of the fruit fly by Shiu et al
 
 ## The short version
 
-1. **What the model needs most is enough input, not every synapse.** Miss 30% of all synapses at random and sugar feeding is gone in 9 of 9 random draws (median score 0.05). Miss 50%, but strengthen what is left so that every neuron receives the same total as before, and sugar feeding scores 1.00, again in 9 of 9 draws inside the working range. Most of what missing synapses do to this model is weaken it; they hardly scramble it.
+1. **What the model needs most is enough input, not every synapse.** In a quiet brain, miss 30% of all synapses at random and sugar feeding is gone in 9 of 9 random draws (median score 0.05). Miss 50%, but strengthen what is left so that every neuron receives the same total as before, and sugar feeding scores 1.00, again in 9 of 9 draws inside the working range. Most of what missing synapses do to this model is weaken it; they hardly scramble it.
 2. **Up to about a tenth of the neurons can die.** With 10% of neurons removed, each behavior still works in at least 6 of 9 draws. After that, which neurons die matters more than how many: with 35% gone, sugar feeding works in 3 draws, has drifted in 4 and is lost in 2.
 3. **Wrong signs are the most harmful errors.** Switching 10% of the connections between exciting and inhibiting makes sugar feeding drift or fail in 7 of 9 draws. Switching whole neurons is milder: with 5% of the neurons switched, sugar feeding works in 9 of 9 draws.
 4. **Rough strengths are enough, but not too rough.** Eight standard strengths instead of exact synapse counts keep both feeding behaviors working; four don't.
-5. **Water feeding is the fragile one, bitter blocking the sturdy one.** Water breaks as early as sugar or earlier in seven of the eight rows below. Bitter blocking never breaks in two thirds of the draws as long as there is feeding left to block, except when strengths are cut to 2 levels and topped up. But in single draws it does fail, from dead neurons, wrong signs and miscounts alike.
+5. **A brain that is never quiet changes the picture.** With background activity, the model feeds normally even with 30% of its synapses missed. Wrong signs do more harm: 5% of the connections are then enough to upset sugar feeding in 2 of 3 draws.
+6. **Water feeding is the fragile one, bitter blocking the sturdy one.** Water breaks as early as sugar or earlier in seven of the eight rows below. Bitter blocking never breaks in two thirds of the draws as long as there is feeding left to block, except when strengths are cut to 2 levels and topped up. But in single draws it does fail, from dead neurons, wrong signs and miscounts alike.
 
 ## Where each behavior breaks
 
@@ -22,7 +23,7 @@ The first level at which at least two thirds of the random draws have drifted or
 | Missed synapses, input topped up | holds to 50% | holds to 50% | holds to 50% | draws disagree from 30% |
 | Miscounted synapses (random error) | holds to 100% | draws disagree from 50% | drifts 50% | drifts 100% |
 | Coarser strengths (levels left) | drifts 4, lost 2 | not measurable at 2 | drifts 4, lost 2 | drifts 8 |
-| Coarser strengths, input topped up | drifts 4 | drifts 2 | drifts 1 | drifts 8, lost 1 |
+| Coarser strengths, input topped up | drifts 4 | drifts 2, works again at 1 | drifts 1 | drifts 8, lost 1, works again at 4 |
 | Switched connections | drifts 10%, lost 25% | draws disagree from 5%, not measurable at 25% | drifts 10%, lost 25% | drifts 10% |
 | Switched neurons | drifts 20%, lost 35% | draws disagree from 20%, not measurable at 35% | lost 20% | draws disagree from 20% |
 <!-- end of quiet table -->
@@ -45,12 +46,32 @@ The first level at which at least two thirds of the random draws have drifted or
 
 ## With background activity
 
-<!-- E7 -->
+A real brain is never quiet, so E7 adds random activity to every neuron (3 mV of noise; about 27% of all neurons then fire at least once in a second) and repeats the main experiments. Scores are again relative to the undamaged model, this time with the same background activity. Each level has 3 random draws, not 9, so this table is rougher than the one above.
+
+<!-- noisy table, written by scripts/analyze.py -->
+| Damage | Sugar | Bitter blocking | Water | Grooming |
+|---|---|---|---|---|
+| Dead neurons | drifts 10%, works again at 20% | holds to 50% | drifts 20% | drifts 50% |
+| Missed synapses | drifts 50% | holds to 50% | holds to 50% | drifts 50% |
+| Missed synapses, input topped up | holds to 50% | holds to 50% | holds to 50% | holds to 50% |
+| Miscounted synapses (random error) | drifts 50% | drifts 100% | drifts 100% | drifts 25%, lost 100% |
+| Coarser strengths (levels left) | drifts 4, lost 1 | not measurable at 2 | drifts 8, lost 1, works again at 4 | drifts 8, works again at 4 |
+| Switched connections | drifts 5% | lost 10% | drifts 10% | drifts 5%, works again at 10% |
+| Switched neurons | drifts 5%, lost 35% | drifts 10%, not measurable at 35% | drifts 5% | holds to 35% |
+<!-- end of noisy table -->
+
+- **Missed synapses hurt far less.** With 30% of synapses missed, sugar and water feeding still work in 3 of 3 draws (medians 1.25 and 1.14). In the quiet brain, both were lost in 9 of 9. A likely reason is that background activity holds neurons closer to their threshold, so weaker input is still enough; this was not tested directly. At 50% missed, sugar feeding has dropped to a third (0.33).
+- **Wrong signs hurt earlier.** With 5% of the connections or neurons switched, sugar feeding has drifted in 2 of 3 draws; in the quiet brain that took 10% of the connections or 20% of the neurons. With 10% of the connections switched, bitter no longer blocks feeding at all (median −0.16; lost in 2 of 3 draws and drifted in the third).
+- **Miscounts and dead neurons now push sugar feeding up.** With strengths off by 50%, the sugar response is typically 1.66 times normal; with 10% of neurons dead it is 2.53 times normal, though the three draws range from 1.42 to 3.51.
+- **The output neuron can fire on its own.** With background activity, MN9 fires above 60 Hz without any stimulus in 1 of 30 trials of the undamaged model. With 35% of the neurons switched, it does so in 63% of trials: the model "feeds" with nothing there to eat.
+
+So the answer to "does background activity make the model more fragile?" is: for wrong signs, yes; for missed synapses, the opposite.
 
 ## How sure is this?
 
 - **The simulator is right.** The experiments use a compiled program instead of the authors' code, because it is about 100 times faster. In 810 test trials it gave the same number of spikes for every single neuron.
 - **Every score has an interval** from 30 trials, and a break only counts if the whole interval is outside the band.
+- **The noisy runs are weaker evidence:** 3 draws and 10 trials per level, and strong differences between trials. "2 of 3 draws" can easily be luck. The missed-synapse result is the firmest: all three draws agree at 10, 20 and 30%.
 - **Nine draws are few.** For dead neurons and switched signs the draws disagree strongly. A break point like "35%" means "somewhere between the last level that worked and this one, for most draws", not a precise number.
 - **The levels are coarse.** Between 20 and 35% dead neurons nothing was run.
 

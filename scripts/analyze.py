@@ -74,10 +74,12 @@ HEADLINE = [("dead", "Dead neurons", "{:.0%}"), ("missed_synapses", "Missed syna
             ("coarse_rescaled", "Coarser strengths, input topped up", "{:.0f}"), ("flip", "Switched connections", "{:.0%}"), ("flip_neuron", "Switched neurons", "{:.0%}")]
 
 
-def headline(b, s):
+def headline(b):
     """The break-point table as Markdown."""
     L = ["| Damage | Sugar | Bitter blocking | Water | Grooming |", "|---|---|---|---|---|"]
     for series, name, fmt in HEADLINE:
+        if series not in set(b.series):
+            continue
         cells = []
         for beh in scores.BEHAVIORS:
             r = b[(b.series == series) & (b.behavior == beh)].iloc[0]
@@ -85,6 +87,8 @@ def headline(b, s):
             t = [f"{w} {f(r[k])}" for w, k in (("drifts", "drifts_at"), ("lost", "lost_at")) if pd.notna(r[k])]
             if pd.notna(r.drifts_at) and r.drifts_at == r.lost_at:
                 t = t[1:]
+            if pd.notna(r.ok_again_at):
+                t.append(f"works again at {f(r.ok_again_at)}")
             if pd.notna(r.mixed_at) and pd.isna(r.drifts_at):
                 t.append(f"draws disagree from {f(r.mixed_at)}")
             if pd.notna(r.not_measurable_at):
@@ -119,7 +123,7 @@ def main():
         for tag, keep in (("quiet", b.experiment != "E7"), ("noisy", b.experiment == "E7")):
             x, y = f"<!-- {tag} table, written by scripts/analyze.py -->\n", f"\n<!-- end of {tag} table -->"
             if x in t and keep.any():
-                t = t[:t.index(x) + len(x)] + headline(b[keep], s) + t[t.index(y):]
+                t = t[:t.index(x) + len(x)] + headline(b[keep]) + t[t.index(y):]
         doc.write_text(t)
 
 
