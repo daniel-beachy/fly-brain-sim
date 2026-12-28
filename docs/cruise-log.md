@@ -11,6 +11,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 13:59 UTC | lock | C3
 2026-12-28 14:00 UTC | done | C3 | All pass, in results/checks.md. Weights at 80 and 120%: MN9 34 and 78 Hz (flylite 36 and 81). Shuffled connections lose every behavior in 3 of 3 draws. All 8 comparisons with flylite's edge removal are within 0.1. flylite's k means more than k synapses, not k or more as the plan put it; the comparison uses its meaning
 2026-12-28 14:00 UTC | lock | C4
+2026-12-28 14:16 UTC | done | C4 | Curves and break points in results/E1, 9 random draws in place of 3 because which neurons die matters more than how many. Two thirds of the draws still feed normally up to 10% dead; sugar, water and grooming drift at 35%; none is lost in two thirds of the draws even at 50%. Bitter blocking can't be judged above 20% (draws disagree or there is no feeding left to block). Rescaled version also done
 
 ## For the owner
 
