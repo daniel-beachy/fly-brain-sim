@@ -81,7 +81,7 @@ def coefficients(p: Neuron, rates, t_ms):
     c = _Params(g_decay=exp(l1), v_const=v_0 - v_0 * exp(l6),
                 v_g=l3 * (-exp(dt / t_mbr) + exp(dt / tau)) * exp(l6) * exp(l1), v_v=exp(l6),
                 v_0=v_0, v_th=p.v_th * mV, v_rst=p.v_rst * mV, kick=p.w_syn * mV * p.f_poi,
-                delay=int(round(p.t_dly / p.dt)), refractory=_steps(p.t_rfc, p.dt), steps=int(round(t_ms / p.dt)),
+                delay=int(p.t_dly / p.dt + 0.5 + 1e-9), refractory=_steps(p.t_rfc, p.dt), steps=int(round(t_ms / p.dt)),
                 direct=not p.filter)
     for h, r in enumerate(rates):  # Brian2's binomial sampler with n = 1, its constants printed to 15 decimals
         P = r * dt

@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import damage, data, sim
+from . import damage, data, scores, sim
 
 TRIALS = 30
 WATER_HZ = 260
@@ -43,7 +43,7 @@ def run(model, trials=TRIALS, conditions=CONDITIONS):
     return readouts, pd.concat(rates, ignore_index=True)
 
 
-def run_variant(full, name, steps, out, raw, trials=TRIALS):
+def run_variant(full, name, steps, out, raw, trials=TRIALS, about=None):
     """Run one variant and write raw/<name>.parquet and out/<name>.json. Skips a variant whose JSON exists."""
     out, raw = Path(out), Path(raw)
     f = out / f"{name}.json"
@@ -56,8 +56,7 @@ def run_variant(full, name, steps, out, raw, trials=TRIALS):
     out.mkdir(parents=True, exist_ok=True)
     rates.to_parquet(raw / f"{name}.parquet", index=False)
     active = {c: int((g.spikes >= trials).sum()) for c, g in rates.groupby("condition", sort=False)}
-    from . import scores
-    res = dict(variant=name, steps=steps, trials=trials, water_hz=WATER_HZ, connections=len(m.w),
+    res = dict(variant=name, **(about or {}), steps=steps, trials=trials, water_hz=WATER_HZ, connections=len(m.w),
                active_1hz=active, whole_brain_match=scores.whole_brain_match(rates, trials), readout_hz=readouts,
                seconds=round(time.time() - t0, 1))
     tmp = f.with_suffix(".tmp")

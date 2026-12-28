@@ -63,6 +63,18 @@ def weight_noise(m, protected, cv, draw):
     return m.but(w=m.w * np.exp(np.sqrt(s2) * _rng("weight_noise", draw).standard_normal(len(m.w)) - s2 / 2))
 
 
+def coarse(m, protected, levels):
+    """Only `levels` different strengths are left. The range from 1 to the largest synapse count is cut into that many
+    parts of equal width on a log scale, and every connection gets the mean count of its part, so the total weight of
+    the whole network is kept (add "rescale" to keep it per neuron too). Signs stay; levels=0 changes nothing."""
+    if levels == 0:
+        return m
+    a = np.abs(m.w)
+    part = np.minimum((np.log(a) / np.log(a.max()) * levels + 1e-12).astype(int), levels - 1)
+    count = np.maximum(np.bincount(part, minlength=levels), 1)
+    return m.but(w=np.sign(m.w) * (np.bincount(part, weights=a, minlength=levels) / count)[part])
+
+
 def keep_strong(m, protected, at_least):
     return _keep(m, np.abs(m.w) >= at_least)
 
@@ -87,8 +99,8 @@ def neuron(m, protected, **changes):
     return m.but(neuron=Neuron(**{**{f.name: getattr(m.neuron, f.name) for f in fields(Neuron)}, **changes}))
 
 
-KINDS = {f.__name__: f for f in (dead, flip, flip_neuron, drop_synapses, weight_noise, keep_strong, keep_random,
-                                 shuffle, scale_weights, neuron)}
+KINDS = {f.__name__: f for f in (dead, flip, flip_neuron, drop_synapses, weight_noise, coarse, keep_strong,
+                                 keep_random, shuffle, scale_weights, neuron)}
 
 
 def apply(full: Model, steps, protected) -> Model:

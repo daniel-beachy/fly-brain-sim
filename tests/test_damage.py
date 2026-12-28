@@ -22,7 +22,7 @@ def same(a, b):
 
 @pytest.mark.parametrize("step", [
     dict(kind="dead", fraction=0, draw=1), dict(kind="flip", fraction=0, draw=1), dict(kind="flip_neuron", fraction=0, draw=1),
-    dict(kind="drop_synapses", p=0, draw=1), dict(kind="weight_noise", cv=0, draw=1), dict(kind="keep_strong", at_least=1),
+    dict(kind="drop_synapses", p=0, draw=1), dict(kind="weight_noise", cv=0, draw=1), dict(kind="coarse", levels=0), dict(kind="keep_strong", at_least=1),
     dict(kind="keep_random", fraction=1, draw=1), dict(kind="scale_weights", factor=1), dict(kind="neuron"), dict(kind="rescale")],
     ids=lambda s: s["kind"])
 def test_level_zero_is_the_full_model(full, prot, step):
@@ -56,6 +56,16 @@ def test_drop_noise_and_draws(full, prot):
     r = m.w / full.w
     assert r.min() > 0 and r.mean() == pytest.approx(1, abs=0.001) and r.std() == pytest.approx(0.5, abs=0.002)
     assert not same(m, damage.apply(full, [dict(kind="weight_noise", cv=0.5, draw=2)], prot))
+
+
+def test_coarse(full, prot):
+    for n in (1, 2, 4, 16):
+        m = damage.apply(full, [dict(kind="coarse", levels=n)], prot)
+        assert 1 <= len(np.unique(np.abs(m.w))) <= n and np.array_equal(np.sign(m.w), np.sign(full.w))
+        assert np.abs(m.w).sum() / np.abs(full.w).sum() == pytest.approx(1)
+    m = damage.apply(Model(3, np.array([0, 0, 1, 1]), np.array([1, 2, 0, 2]), np.array([1.0, -3.0, 20.0, 100.0])),
+                     [dict(kind="coarse", levels=2)], prot)
+    assert m.w.tolist() == [2, -2, 60, 60]  # the cut is at 10, the middle of 1 to 100 on a log scale
 
 
 def test_shuffle_keeps_degrees(full, prot):
