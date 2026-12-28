@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from analyze import curves
 from fbs import battery, damage, data, scores
-from fbs.experiments import EXPERIMENTS
+from fbs.experiments import DRAWS, EXPERIMENTS
 
 OUT = ROOT / "results"
 FIRST = {"dead": "E1", "dead_rescaled": "E1", "flip": "E2", "flip_neuron": "E2", "missed_synapses": "E4", "missed_synapses_rescaled": "E4", "weight_noise": "E4"}
@@ -51,6 +51,7 @@ def more_draws():
     new = curves("E8")
     new.round(4).to_csv(OUT / "E8/curves.csv", index=False)
     old = pd.concat([pd.read_csv(OUT / e / "curves.csv") for e in ("E1", "E2", "E4")])
+    old = old[old.draw.isin(DRAWS)]
     rows = []
     for (s, x, b), g in new.groupby(["series", "level", "behavior"], sort=False):
         a = old[(old.series == s) & (old.level == x) & (old.behavior == b)]
@@ -178,6 +179,12 @@ def neuron_types():
     classes = pd.concat([table(d, keys).merge(size(d, keys), on=["condition", *keys]) for d in (everyone.assign(**by_rate), a.assign(**by_rate), everyone, a)])
     classes = classes.sort_values(["condition", "level", "band", "neurons"], ascending=[True, True, True, False])
     classes.round(3).to_csv(out / "by_class.csv", index=False)
+    # Class against class within the same draw: in how many draws did the first keep less than the second?
+    k = a.groupby(["condition", "level", "draw", "super_class"])[["rate", "base"]].sum()
+    k = (k.rate / k.base).unstack()
+    pairs = [("motor", "central"), ("descending", "central"), ("motor", "descending")]
+    pd.DataFrame([dict(condition=c, level=x, lower=p, higher=q, draws=len(g), draws_lower=int((g[p] < g[q]).sum()), median_difference=(g[p] - g[q]).median())
+                  for p, q in pairs for (c, x), g in k.groupby(level=["condition", "level"])]).round(3).to_csv(out / "class_against_class.csv", index=False)
     typed = a[a.cell_type.notna()]
     types = typed.groupby(["condition", "level", "draw", "cell_type", "super_class"]).agg(base=("base", "sum"), rate=("rate", "sum")).reset_index()
     types["kept"] = types.rate / types.base

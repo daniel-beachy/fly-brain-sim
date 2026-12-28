@@ -34,14 +34,14 @@ The mildest level at which at least two thirds of the random draws have drifted 
 <!-- quiet table, written by scripts/analyze.py -->
 | Damage | Sugar | Bitter blocking | Water | Grooming |
 |---|---|---|---|---|
-| Dead neurons | draws disagree from 20%, drifts down at 35% | draws disagree from 20% | draws disagree from 20%, drifts either way at 35% | drifts either way at 35% |
-| Missed synapses | drifts down at 20%, lost at 30% | not measurable at 30% | drifts down at 10%, lost at 20% | drifts down at 20%, lost at 50% |
-| Missed synapses, input topped up | works up to 50% | works up to 50% | works up to 50% | draws disagree from 30% |
-| Miscounted synapses (random error) | works up to 100% | draws disagree from 50% | draws disagree from 25%, drifts either way at 50% | draws disagree from 25%, drifts either way at 100% |
+| Dead neurons | draws disagree from 20%, drifts either way at 35% | draws disagree from 35% | draws disagree from 10%, drifts either way at 35% | draws disagree from 20%, drifts either way at 35% |
+| Missed synapses | drifts down at 20%, lost at 30% | not measurable at 30% | drifts down at 10%, lost at 20% | draws disagree from 10%, drifts down at 20%, lost at 50% |
+| Missed synapses, input topped up | works up to 50% | works up to 50% | works up to 50% | draws disagree from 50% |
+| Miscounted synapses (random error) | draws disagree from 100% | draws disagree from 50% | draws disagree from 25% | draws disagree from 50%, drifts either way at 100% |
 | Coarser strengths (levels left) | drifts down at 4, lost at 2 | not measurable at 2 | drifts down at 4, lost at 2 | drifts down at 8 |
 | Coarser strengths, input topped up | drifts down at 4 | drifts down at 2, (but works at 1) | drifts down at 1 | drifts down at 8, lost at 1, (but works at 4) |
-| Switched connections | draws disagree from 5%, drifts down at 10%, lost at 25% | draws disagree from 5%, not measurable at 25% | draws disagree from 5%, drifts down at 10%, lost at 25% | draws disagree from 5%, drifts down at 10% |
-| Switched neurons | draws disagree from 10%, drifts either way at 20%, lost at 35% | draws disagree from 20%, not measurable at 35% | draws disagree from 10%, lost at 20% | draws disagree from 20% |
+| Switched connections | draws disagree from 5%, drifts down at 10%, lost at 25% | draws disagree from 10%, not measurable at 25% | draws disagree from 5%, drifts down at 10%, lost at 25% | draws disagree from 5%, drifts down at 10% |
+| Switched neurons | draws disagree from 10%, drifts either way at 20% | draws disagree from 10% | draws disagree from 10%, drifts either way at 20% | draws disagree from 20% |
 <!-- end of quiet table -->
 
 - "Draws disagree" means that no verdict (working, broken, or not measurable) has two thirds of the draws.

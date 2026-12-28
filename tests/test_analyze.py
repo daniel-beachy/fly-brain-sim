@@ -30,3 +30,11 @@ def test_disagreeing_draws_are_mixed():
     b = breaks(curve(["ooo", "odn", "ddd"])).iloc[0]
     assert (b.mixed_at, b.drifts_at) == (2, 3)
     assert pd.isna(breaks(curve(["ooo", "ood"])).iloc[0].mixed_at)
+
+
+def test_levels_with_more_draws_need_more_of_them():
+    more = lambda s: curve(["o" * 0, s], draws=range(1, len(s) + 1))
+    c = pd.concat([curve(["ooo"]), more("dddddo"), curve(["", "", "ddo"])])
+    assert breaks(c).iloc[0].drifts_at == 2
+    c = pd.concat([curve(["ooo"]), more("dddooo"), curve(["", "", "ddo"])])
+    assert (breaks(c).iloc[0].mixed_at, breaks(c).iloc[0].drifts_at) == (2, 3)
