@@ -98,9 +98,9 @@ int64_t run_trial(const Params *P, int32_t n, const int64_t *ptr, const int32_t 
         slot[i] = s; who.push_back(i); last.push_back(NEVER); v.push_back(v_rest); g.push_back(0.0);
         return s;
     };
-    for (int32_t k = 0; k < n_stim; k++) { is_stim[stim[k]] = 1; if (slot[stim[k]] < 0) wake(stim[k]); }
     const bool noisy = P->noise > 0;
-    if (noisy) for (int32_t i = 0; i < n; i++) if (slot[i] < 0) wake(i);  // nobody is at rest
+    if (noisy) for (int32_t i = 0; i < n; i++) wake(i);  // nobody is at rest
+    for (int32_t k = 0; k < n_stim; k++) { is_stim[stim[k]] = 1; if (slot[stim[k]] < 0) wake(stim[k]); }
     Normals normals(noise_seed);
     float z[256];
     std::vector<std::vector<int32_t>> sent(D + 1);  // neurons that spiked, by step modulo D + 1
@@ -147,15 +147,21 @@ int64_t run_trial(const Params *P, int32_t n, const int64_t *ptr, const int32_t 
         sent[t % (D + 1)] = spk;
         // (3) arrivals
         if (t >= D) {
-            for (int32_t i : sent[(t - D) % (D + 1)])
-                for (int64_t q = ptr[i]; q < ptr[i + 1]; q++) {
-                    const int32_t j = post[q];
-                    int32_t s = slot[j];
-                    if (s < 0) s = wake(j);
-                    if (last[s] == t || (!is_stim[j] && t - last[s] < P->refractory)) continue;
-                    if (P->direct) v[s] += w[q]; else g[s] += w[q];
+            double *X = P->direct ? v.data() : g.data();  // both have room for all n, so waking never moves them
+            for (int32_t i : sent[(t - D) % (D + 1)]) {
+                if (noisy) {  // everybody is awake, in neuron order
+                    for (int64_t q = ptr[i]; q < ptr[i + 1]; q++) X[post[q]] += w[q];
+                    continue;
                 }
+                for (int64_t q = ptr[i]; q < ptr[i + 1]; q++) {
+                    int32_t s = slot[post[q]];
+                    if (s < 0) s = wake(post[q]);
+                    X[s] += w[q];
+                }
+            }
         }
+        // what a refractory neuron received is lost; neurons that spike now are reset in (5)
+        for (int32_t s : refr) { v[s] = P->v_rst; g[s] = 0.0; }
         // (4) random input
         for (int32_t k = 0; k < n_stim; k++) {
             const int32_t s = slot[stim[k]], h = stim_group[k];
