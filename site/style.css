@@ -1,0 +1,56 @@
+:root{color-scheme:light;--page:#f6f6f4;--card:#fff;--ink:#191919;--ink2:#5e5e5e;--line:#dededb;--band:#e6efe6;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;--none:#9a9a9a;--link:#1757ac}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--ink2:#a6a6a6;--line:#363636;--band:#1f2c20;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--none:#777;--link:#84b9f3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link)}
+.bar{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.bar nav{display:flex;gap:20px}
+main{max-width:1080px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:20px 0 16px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:25px;line-height:1.25;margin:52px 0 10px}
+h3{font-size:20px;margin:0 0 4px}
+p,li{max-width:70ch}
+.lead{font-size:19px}
+.small{font-size:14.5px;color:var(--ink2)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+thead th{font-size:14px;color:var(--ink2);font-weight:600}
+tbody th{font-weight:600}
+tbody th span{display:block;font-weight:400;font-size:14px;color:var(--ink2)}
+td div{white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;flex:none}
+.ok{background:var(--good)}.drifts{background:var(--warn);border-radius:2px}.lost{background:var(--bad);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.nm{background:none;border:2px solid var(--none)}
+.key{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;padding:0;margin:12px 0 18px;font-size:14.5px;color:var(--ink2)}
+.key li{display:flex;align-items:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 20px}
+.panel>p{margin:0 0 14px}
+.control{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom:4px}
+.control input{flex:1 1 260px;min-width:0;height:32px;accent-color:var(--s1);cursor:pointer}
+.control output{flex:0 1 auto;min-width:min(100%,21em)}
+.control output b{font-size:21px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14.5px;color:var(--ink2);margin:6px 0 12px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.beh h4{margin:0 0 6px;font-size:16px}
+.row{margin:0 0 9px}
+.row p{margin:0 0 3px;display:flex;align-items:center;font-size:14.5px}
+.row p b{margin-left:auto;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:10px;border-radius:3px;background:var(--line)}
+.meter .band{position:absolute;top:0;bottom:0;background:var(--band);box-shadow:inset 0 0 0 1px var(--line)}
+.meter .fill{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 3px 3px 0}
+.meter .ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink)}
+.beh svg{display:block;width:100%;height:auto;margin-top:8px;overflow:visible;touch-action:pan-y}
+svg text{fill:var(--ink2);font-size:11.5px}
+#tip{position:fixed;z-index:5;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;line-height:1.4;box-shadow:0 4px 16px #0003;max-width:270px}
+#tip i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+details{margin-top:14px;font-size:15px}
+summary{cursor:pointer;color:var(--link)}
+details .scroll{margin-bottom:0}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){body{font-size:16px}main{padding:12px 14px 48px}.grid{grid-template-columns:1fr}.panel{padding:16px 14px}th,td{padding:9px 10px}}

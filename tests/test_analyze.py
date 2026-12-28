@@ -1,0 +1,26 @@
+import pandas as pd
+
+from scripts.analyze import breaks
+
+
+def curve(states, draws=(1, 2, 3)):
+    """states: one string per level, one letter per draw: o ok, d drifts, l lost, n not measurable"""
+    full = dict(o="ok", d="drifts", l="lost", n="not measurable")
+    return pd.DataFrame([dict(series="x", behavior="sugar", level=i + 1, draw=d, state=full[c])
+                         for i, s in enumerate(states) for d, c in zip(draws, s)])
+
+
+def test_two_of_three_draws_are_needed():
+    b = breaks(curve(["ooo", "doo", "ddo", "ldo", "llo"])).iloc[0]
+    assert (b.drifts_at, b.lost_at) == (3, 5)
+
+
+def test_single_run_and_never_breaking():
+    b = breaks(curve(["o", "o"], draws=(0,))).iloc[0]
+    assert pd.isna(b.drifts_at) and pd.isna(b.lost_at) and b.tested_up_to == 2
+    assert breaks(curve(["o", "l"], draws=(0,))).iloc[0].drifts_at == 2
+
+
+def test_recovery_is_reported():
+    b = breaks(curve(["ddd", "ooo", "nnn"])).iloc[0]
+    assert (b.drifts_at, b.ok_again_at, b.not_measurable_at) == (1, 2, 3)

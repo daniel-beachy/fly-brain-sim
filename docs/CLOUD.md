@@ -104,11 +104,13 @@ xargs -P 3 -L 1 pixi run python scripts/run_condition.py --trials 30 --out resul
 
 Run long batches in the background with a log (`> results/raw/batch.log 2>&1 &`) and check the log instead of waiting in the foreground. Commit results tables and summaries, not `results/raw/` (git-ignored); if a raw file is needed later, keep it under 5 MB and put it in `results/`.
 
+**The experiments don't use Brian2** (from C2 on). `fbs/kernel.cpp` does the same calculation about 70 times faster: about 0.08 s a trial for a quiet brain, so a battery of 8 conditions at 30 trials takes about 20 s, not 20 minutes. It needs a C++ compiler (`g++`), which it calls once per machine. The estimates above are for Brian2.
+
 ## Testing
 
 - `pixi run python scripts/check_setup.py`: the machine can run the model.
 - `pixi run python scripts/compare_repro.py`: after the reproduction batch, compares with the authors' spike files (C1).
-- `pixi run pytest`: once C2 adds `tests/`. Run before every commit that changes code.
+- `pixi run pytest`: run before every commit that changes code. `tests/test_kernel.py` compares the compiled kernel with Brian2 and takes most of the time (about a minute and a half on a new machine, for the compiling).
 
 ## Rules for a run
 

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How broken can a brain model get?</title>
+<meta name="description" content="A computer model of the whole fruit fly brain, damaged step by step until its behavior falls apart.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23257de0'/><path d='M6 16h6l3-7 4 14 3-7h4' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong>Fly Brain Sim</strong><nav><a href="https://github.com/daniel-beachy/fly-brain-sim">Code and data</a><a href="https://daniel-beachy.github.io/">More projects</a></nav></header>
+<main>
+<h1>How broken can a brain model get?</h1>
+<div id="intro">
+<p class="lead">Scientists have mapped the wiring of a fruit fly's whole brain and turned it into a computer model: 127,400 neurons and 14.7 million connections. Give the model a taste of sugar and the neuron that extends the fly's mouthparts starts firing. Here that model is damaged on purpose, a little more each time, to see when it stops behaving like itself.</p>
+</div>
+<section aria-labelledby="h-table">
+<h2 id="h-table">Where each behavior breaks</h2>
+<p>The first damage level at which a behavior <b>drifts</b> (its score leaves 0.8 to 1.25, where 1 is the undamaged model) and at which it is <b>lost</b> (below 0.2).</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Table of break points"><table id="breaks"></table></div>
+<p id="table-note" class="small"></p>
+</section>
+<section id="findings" aria-labelledby="h-findings"><h2 id="h-findings">What stands out</h2><!--FINDINGS--></section>
+<section aria-labelledby="h-panels">
+<h2 id="h-panels">Damage it yourself</h2>
+<p>Move a slider to step through the levels that were run. Nothing is simulated in your browser: every point is the average of real runs.</p>
+<ul id="key" class="key"></ul>
+<div id="panels"></div>
+</section>
+<section aria-labelledby="h-simple">
+<h2 id="h-simple">A simpler model, and other settings</h2>
+<p>Two more tests change every neuron at once. The first leaves out one feature of the neurons, or takes bigger steps through time. The second changes the numbers the model's authors had to assume. Each cell is the behavior's score.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scores with simpler neurons"><table id="simpler"></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scores with other settings"><table id="params"></table></div>
+</section>
+<section aria-labelledby="h-how">
+<h2 id="h-how">How this was done</h2>
+<div id="how"></div>
+</section>
+<section aria-labelledby="h-credits">
+<h2 id="h-credits">Credits</h2>
+<ul>
+<li><b>The model:</b> Shiu, P. K. et al. A Drosophila computational brain model reveals sensorimotor processing. <i>Nature</i> 634, 210–219 (2024). <a href="https://github.com/philshiu/Drosophila_brain_model">Their code</a>, MIT licence.</li>
+<li><b>The wiring:</b> <a href="https://flywire.ai/">FlyWire</a>; Dorkenwald et al. and Schlegel et al., <i>Nature</i> (2024). Version 630, used for non-commercial purposes with credit (CC BY-NC 4.0).</li>
+<li><b>Related work:</b> An, D. How sparse can a fly-brain model be? bioRxiv (2026). <a href="https://github.com/aikian/flylite">flylite</a>, MIT licence. It removed connections from the same model; some of its tests are repeated here as a check.</li>
+</ul>
+</section>
+</main>
+<div id="tip" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

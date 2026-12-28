@@ -17,6 +17,18 @@ Runs the published whole-brain fruit fly model (Shiu et al., Nature 2024), degra
 - `config/repro_runs.txt`: the reproduction conditions, one set of arguments per line. Run with `xargs -P <n> -L 1 pixi run python scripts/run_condition.py --trials 30 --out results/raw/repro < config/repro_runs.txt`.
 - `scripts/compare_repro.py`: compares them with the authors' spike files and writes the small tables in `results/`.
 
+- `scripts/compare_kernel.py`: runs the same conditions on the compiled kernel and compares every spike count.
+- `scripts/run_reference.py`: the behavior battery on the undamaged model (`results/battery_full.json`). Every score is measured against it, so run it again, and every experiment too, if the battery's conditions, seeds or trials change.
+- `scripts/run_experiment.py <E1 ... E7, checks>`: runs an experiment's variants, 3 at a time; skips finished ones.
+- `scripts/analyze.py`, `scripts/write_checks.py`, `scripts/build_site_data.py`: scores and break points, `results/checks.md`, and the page's data. Run them in that order after new results.
+- `pixi run pytest`: before every commit that changes code.
+
+## Experiment code (`fbs/`)
+
+- `kernel.cpp` and `sim.py`: the simulator the experiments use. It must give the same spikes as the authors' Brian2 code; `tests/test_kernel.py` checks that. About 70 times faster than Brian2.
+- `damage.py`: the kinds of damage. `experiments.py`: which levels and draws each experiment runs. `battery.py`: the stimuli and readouts. `scores.py`: scores, intervals, and when a behavior counts as drifting or lost.
+- The page is `site/` (no build step). Look at it with `python3 -m http.server -d site`.
+
 ## Things that are easy to get wrong
 
 - FlyWire IDs are larger than 2^53. Keep them as strings in JSON and JavaScript.
