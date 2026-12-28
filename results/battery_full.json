@@ -83,6 +83,26 @@
    0.12
   ]
  },
+ "readout_median": {
+  "sugar_100": 67.5,
+  "sugar_40": 2.5,
+  "sugar_60": 38.0,
+  "sugar_200": 92.0,
+  "sugar_100_bitter_100": 4.5,
+  "water": 51.5,
+  "jonCE_100": 25.0,
+  "jonF_100": 0.0
+ },
+ "trials_above_60hz": {
+  "sugar_100": 29,
+  "sugar_40": 0,
+  "sugar_60": 0,
+  "sugar_200": 30,
+  "sugar_100_bitter_100": 0,
+  "water": 1,
+  "jonCE_100": 0,
+  "jonF_100": 0
+ },
  "active_1hz": {
   "sugar_100": 348,
   "sugar_40": 119,

@@ -47,7 +47,7 @@ def table(exp, kind):
 
 
 def points(c, series, level):
-    """behavior -> what the page shows at one level: mean over draws, the widest interval, and the agreed state."""
+    """behavior -> what the page shows at one level: the median draw, the widest interval over all draws, and the agreed state."""
     out = {}
     for b in scores.BEHAVIORS:
         g = c[(c.series == series) & (c.level == level) & (c.behavior == b)]
@@ -59,9 +59,9 @@ def points(c, series, level):
         ok = (g.state == "ok").sum()
         state = "not measurable" if nm >= need else "lost" if lost >= need else "drifts" if off >= need else "ok" if ok >= need else "mixed"
         v = g.dropna(subset=["score"])
-        out[b] = dict(state=state, counts=[int(ok), int(off - lost), int(lost), int(nm)], draws=[None if np.isnan(x) else round(x, 3) for x in g.score])
+        out[b] = dict(state=state, counts=[int(ok), int(off - lost), int(lost), int(nm), int((g.state == "unclear").sum())], draws=[None if np.isnan(x) else round(x, 3) for x in g.score])
         if len(v) and state != "not measurable":
-            out[b].update(score=round(v.score.mean(), 3), low=round(v.low.min(), 3), high=round(v.high.max(), 3))
+            out[b].update(score=round(v.score.median(), 3), low=round(v.low.min(), 3), high=round(v.high.max(), 3))
     return out
 
 

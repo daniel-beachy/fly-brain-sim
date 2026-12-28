@@ -46,6 +46,16 @@ def _parameters():
             for k, g in base.items() for f in (0.75, 0.5, 1.25, 1.5)]
 
 
+def _with_noise():
+    """E7: E1 to E4 again with background activity, at levels around the quiet brain's break points. 3 draws, because each
+    variant takes about 3 minutes. First draws come first, so an interrupted run still covers every level."""
+    levels = {"dead": (0.1, 0.2, 0.35, 0.5), "flip": (0.02, 0.05, 0.1, 0.25), "flip_neuron": (0.05, 0.1, 0.2, 0.35), "coarse": (8, 4, 2, 1),
+              "missed_synapses": (0.1, 0.2, 0.3, 0.5), "missed_synapses_rescaled": (0.5,), "weight_noise": (0.25, 0.5, 1.0)}
+    quiet = {(v.series, v.level, v.draw): v for e in ("E1", "E2", "E3", "E4") for v in EXPERIMENTS[e]}
+    out = [quiet[s, x, d] for s, xs in levels.items() for x in xs for d in (0, 1, 2, 3) if (s, x, d) in quiet]
+    return sorted((Variant(v.series, v.level, v.draw, v.steps + ({"kind": "neuron", "sigma": NOISE},)) for v in out), key=lambda v: v.draw)
+
+
 def _checks():
     """Sanity checks 4 to 6: the authors' weight test, flylite's edge removal, and the shuffle that must fail.
 
@@ -68,3 +78,4 @@ EXPERIMENTS = {
     "E5": _simpler(),
     "E6": _parameters(),
 }
+EXPERIMENTS["E7"] = _with_noise()
