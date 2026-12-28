@@ -22,7 +22,10 @@ CONDITIONS = {
 }
 
 
-SCORED = [c for c in CONDITIONS if c not in ("sugar_40", "sugar_60", "sugar_200")]  # the ones a score needs
+# With background activity (E7): only what a score needs, plus "rest", because MN9 then fires a little without any stimulus.
+NOISY_TRIALS = 10
+NOISY = ["rest", "sugar_100", "sugar_100_bitter_100", "water", "jonCE_100", "jonF_100"]
+CONDITIONS_ALL = {**CONDITIONS, "rest": ([], "id_mn9", 1009)}
 
 
 def protected():
@@ -37,7 +40,7 @@ def run(model, trials=TRIALS, conditions=CONDITIONS):
     s = data.stimuli()
     readouts, rates = {}, []
     for name in conditions:
-        groups, readout, seed = CONDITIONS[name]
+        groups, readout, seed = CONDITIONS_ALL[name]
         c = sim.run(model, [(s[g], hz) for g, hz in groups], seed, trials)
         readouts[name] = c[:, s[readout][0]].tolist()
         tot = c.sum(axis=0)

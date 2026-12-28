@@ -3,14 +3,16 @@
 With noise the two cannot give the same spikes (their random numbers differ), so this compares statistics: spontaneous
 rates over 300 ms at the three noise levels flylite calibrated, and MN9 with sugar at 100 Hz and the noise used in E7.
 
-  pixi run python scripts/check_noise.py brian 1     # one Brian2 seed; run seeds 1 to 3, up to 3 at once (about a minute each)
+  pixi run python scripts/check_noise.py brian 1     # one Brian2 seed; run seeds 1 to 27, up to 3 at once (about a minute each)
   pixi run python scripts/check_noise.py compare     # then this: writes results/noise_check.csv and results/checks_noise.md
 """
 import json, sys, time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import mannwhitneyu
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -19,8 +21,10 @@ from fbs.experiments import NOISE
 
 RAW = ROOT / "results/raw/noise"
 SIGMAS = (2.5, 3.0, 3.5)
-SEEDS = (1, 2, 3)
-KERNEL_SEEDS = range(11, 31)
+SEEDS = tuple(range(1, 10))
+MORE_SEEDS = tuple(range(10, 28))  # these skip the other noise levels
+KERNEL_SEEDS = range(100, 190)
+SUGAR_TRIALS = 90
 
 
 def stats(c, ms):
@@ -43,7 +47,7 @@ def brian(seed):
     Group = M.NeuronGroup
     M.NeuronGroup = lambda **k: Group(**{**k, "method": "euler"})
     out = {}
-    for sigma, t, sugar in [(s, 300, False) for s in SIGMAS] + [(NOISE, 1000, True)]:
+    for sigma, t, sugar in [(s, 300, False) for s in (SIGMAS if seed in SEEDS else (NOISE,))] + [(NOISE, 1000, True)]:
         p = dict(M.default_params, eqs=eqs, sigma=sigma * mV, r_poi=100 * Hz)
         neu, syn, mon = M.create_model(comp, conn, p)
         pois, neu = M.poi(neu, [int(i) for i in data.stimuli()["neu_sugar"]] if sugar else [], [], p)
@@ -56,44 +60,64 @@ def brian(seed):
     print(json.dumps(out, indent=1))
 
 
+_full = None
+
+
+def _kernel_run(job):
+    neuron, seed = job
+    return stats(sim.run(_full.but(neuron=neuron), [], seed, 1, 300)[0], 300)
+
+
+def _sugar_runs(job):
+    neuron, seed = job
+    return sim.run(_full.but(neuron=neuron), [(data.stimuli()["neu_sugar"], 100)], seed, 10)
+
+
 def compare():
-    full = data.full_model()
-    B = [json.loads((RAW / f"brian_{s}.json").read_text()) for s in SEEDS]
+    global _full
+    _full = full = data.full_model()
+    sim.kernel()
+    pool, runs = ProcessPoolExecutor(3), {}
+    B = [json.loads((RAW / f"brian_{s}.json").read_text()) for s in SEEDS + MORE_SEEDS]
     fly = {r["sigma_mV"]: r for r in map(json.loads, (ROOT / "third_party/flylite/results/noise_calib_log.txt").read_text(encoding="utf-8-sig").splitlines()) if r}
     rows = []
     for s in SIGMAS:
         m = damage.apply(full, [dict(kind="neuron", sigma=s)], [])
-        K = [stats(sim.run(m, [], seed, 1, 300)[0], 300) for seed in KERNEL_SEEDS]
-        for who, xs in (("kernel", K), ("Brian2", [b[f"{s}_300"] for b in B])):
+        K = list(pool.map(_kernel_run, [(m.neuron, seed) for seed in KERNEL_SEEDS]))
+        X = [b[f"{s}_300"] for b in B if f"{s}_300" in b]
+        runs[s, 300] = K, X
+        for who, xs in (("kernel", K), ("Brian2", X)):
             rows += [dict(sigma_mV=s, ms=300, simulator=who, runs=len(xs), quantity=q, mean=np.mean([x[q] for x in xs]), sd=np.std([x[q] for x in xs], ddof=1))
                      for q in ("mean_hz", "active", "p90", "p99", "max")]
         if s in fly:
             rows += [dict(sigma_mV=s, ms=300, simulator="flylite", runs=1, quantity=q, mean=fly[s][k]) for q, k in
                      (("mean_hz", "mean_rate_Hz"), ("active", "frac_active"), ("p90", "p90"), ("p99", "p99"), ("max", "max"))]
     m = damage.apply(full, [dict(kind="neuron", sigma=NOISE)], [])
-    c = sim.run(m, [(data.stimuli()["neu_sugar"], 100)], 41, 10)
-    for who, xs in (("kernel", [dict(stats(x, 1000), mn9=x[data.stimuli()["id_mn9"][0]]) for x in c]), ("Brian2", [b[f"{NOISE}_1000"] for b in B])):
+    c = np.concatenate(list(pool.map(_sugar_runs, [(m.neuron, seed) for seed in range(41, 41 + SUGAR_TRIALS // 10)])))
+    runs[NOISE, 1000] = [dict(stats(x, 1000), mn9=x[data.stimuli()["id_mn9"][0]]) for x in c], [b[f"{NOISE}_1000"] for b in B if f"{NOISE}_1000" in b]
+    for who, xs in zip(("kernel", "Brian2"), runs[NOISE, 1000]):
         rows += [dict(sigma_mV=NOISE, ms=1000, simulator=who, runs=len(xs), quantity=q, mean=np.mean([x[q] for x in xs]), sd=np.std([x[q] for x in xs], ddof=1))
                  for q in ("mn9", "mean_hz", "active", "p90", "p99", "max")]
     t = pd.DataFrame(rows).round(4)
     t.to_csv(ROOT / "results/noise_check.csv", index=False)
     w = t.pivot_table(index=["sigma_mV", "ms", "quantity"], columns="simulator", values=["mean", "sd"], sort=False)
-    # the kernel's own runs say how far one run strays; a Brian2 mean of 3 runs should fall within 4 standard errors
+    # A rank test, because the runs are not spread evenly: activity starts at a random moment, or not at all in 300 ms.
     lines, ok = [], True
     for (s, dur, q), r in w.iterrows():
         k, sd, b = r[("mean", "kernel")], r[("sd", "kernel")], r[("mean", "Brian2")]
         f = r.get(("mean", "flylite"), np.nan)
         if q in ("mean_hz", "active", "mn9"):
-            n = len(KERNEL_SEEDS) if dur == 300 else 10
-            z = (b - k) / (sd * np.sqrt(1 / len(SEEDS) + 1 / n))
-            ok &= abs(z) < 4
+            K, X = ([x[q] for x in xs] for xs in runs[s, dur])
+            p = mannwhitneyu(K, X).pvalue
+            ok &= p > 0.01
             name = {"mean_hz": "Mean rate (Hz)", "active": "Share of neurons that fired", "mn9": "MN9 (Hz)"}[q]
-            lines.append(f"| {s:g} mV, {dur} ms{', sugar 100 Hz' if dur == 1000 else ''} | {name} | {k:.3f} ± {sd:.3f} | {b:.3f} | {'' if np.isnan(f) else format(f, '.3f')} | {z:+.1f} |")
+            lines.append(f"| {s:g} mV, {dur} ms{', sugar 100 Hz' if dur == 1000 else ''} | {name} | {k:.3f} ± {sd:.3f} ({len(K)}) | {b:.3f} ± {np.std(X, ddof=1):.3f} ({len(X)}) | {'' if np.isnan(f) else format(f, '.3f')} | {p:.2f} |")
     md = ["## 8. Background activity: " + ("**pass**" if ok else "**FAIL**"), "",
-          "With noise the kernel and Brian2 draw different random numbers, so this compares averages. The kernel's column gives the mean and the spread "
-          f"between runs ({len(KERNEL_SEEDS)} runs of 300 ms, 10 of 1 s), Brian2's the mean of {len(SEEDS)}. `flylite` published one run per level "
-          "([table](noise_check.csv)). The last column is how many standard errors apart kernel and Brian2 are; under 4 counts as a match.", "",
-          "| Noise | Quantity | Kernel | Brian2 | `flylite` | Apart |", "|---|---|---|---|---|---|", *lines, ""]
+          "With noise the kernel and Brian2 draw different random numbers, so this compares averages. Each column gives the mean, the spread "
+          "between runs and (in brackets) the number of runs. `flylite` published one run per level "
+          "([table](noise_check.csv)). The last column is the p value of a rank test between kernel and Brian2 runs; above 0.01 counts as a match. "
+          "At 2.5 mV the whole network starts firing at a random moment, or not at all within 300 ms, so single runs differ a lot there.", "",
+          "| Noise | Quantity | Kernel | Brian2 | `flylite` | p |", "|---|---|---|---|---|---|", *lines, ""]
     (ROOT / "results/checks_noise.md").write_text("\n".join(md))
     print("\n".join(md))
 

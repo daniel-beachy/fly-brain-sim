@@ -25,6 +25,7 @@ def _start():
 def _run(exp, v):
     t = time.time()
     battery.run_variant(_full, v.name, list(v.steps), ROOT / "results" / exp, ROOT / "results/raw" / exp,
+                        **(dict(trials=battery.NOISY_TRIALS, conditions=battery.NOISY, noisy=True) if exp == "E7" else {}),
                         about=dict(experiment=exp, series=v.series, level=v.level, draw=v.draw))
     return v.name, time.time() - t
 

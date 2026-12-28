@@ -19,12 +19,13 @@ from fbs.experiments import EXPERIMENTS
 
 def curves(exp):
     rows = []
+    ref = scores.full(noisy=exp == "E7")["readout_hz"] if exp != "E7" or scores.NOISY.exists() else None
     for v in EXPERIMENTS[exp]:
         f = ROOT / "results" / exp / f"{v.name}.json"
         if not f.exists():
             continue
         r = json.loads(f.read_text())
-        for b, s in scores.score(r["readout_hz"]).items():
+        for b, s in scores.score(r["readout_hz"], ref).items():
             rows.append(dict(series=v.series, level=v.level, draw=v.draw, behavior=b, **(s or dict(score=None, low=None, high=None)),
                              state=scores.state(s), whole_brain_match=r["whole_brain_match"], active_1hz_sugar=r["active_1hz"].get("sugar_100", 0)))
     return pd.DataFrame(rows)

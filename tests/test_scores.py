@@ -28,3 +28,14 @@ def test_hand_worked_values():
 def test_wide_interval_does_not_count():
     s = scores.score({**FULL, "water": [0, 80] * 15}, FULL)["water"]
     assert s["score"] < 0.8 and s["high"] > 0.8 and scores.state(s) == "ok"
+
+
+def test_resting_rate_is_taken_off():
+    noisy = {**FULL, "rest": [5] * 30}
+    s = scores.score({**noisy, "sugar_100": [5] * 30, "water": [28.5] * 30}, noisy)
+    assert s["sugar"]["score"] == 0 and s["bitter"] is None and np.isclose(s["water"]["score"], 23.5 / 47)
+
+
+def test_one_locked_trial_does_not_decide_a_noisy_score():
+    noisy = {**FULL, "rest": [2] * 30}
+    assert scores.score({**noisy, "water": [52] * 29 + [500]}, noisy)["water"]["score"] == 1

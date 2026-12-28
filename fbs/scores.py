@@ -22,17 +22,27 @@ def full(noisy=False):
 
 
 def _values(r):
-    """Raw behavior values from mean readouts, given as arrays (one entry per resample)."""
+    """Raw behavior values from mean readouts, given as arrays (one entry per resample).
+
+    "rest" is MN9 without any stimulus. It is taken off the feeding readouts; in a quiet brain it is 0 and not run.
+    """
+    rest = r.get("rest", 0)
     with np.errstate(divide="ignore", invalid="ignore"):
-        return {"sugar": r["sugar_100"], "water": r["water"], "grooming": r["jonCE_100"] - r["jonF_100"],
-                "bitter": 1 - r["sugar_100_bitter_100"] / r["sugar_100"]}
+        return {"sugar": r["sugar_100"] - rest, "water": r["water"] - rest, "grooming": r["jonCE_100"] - r["jonF_100"],
+                "bitter": 1 - (r["sugar_100_bitter_100"] - rest) / (r["sugar_100"] - rest)}
 
 
 def _resample(readouts, rng, n):
+    """The typical trial of every condition, first as measured and then for n resamples.
+
+    That is the mean in a quiet brain, and the median with background activity (known by its "rest" condition): there MN9
+    now and then locks into firing at about 100 Hz for a whole trial, and one such trial would decide the mean.
+    """
+    typical = np.median if "rest" in readouts else np.mean
     out = {}
     for c, x in readouts.items():
         x = np.asarray(x, float)
-        out[c] = np.concatenate([[x.mean()], x[rng.integers(0, len(x), (n, len(x)))].mean(axis=1)])
+        out[c] = np.concatenate([[typical(x)], typical(x[rng.integers(0, len(x), (n, len(x)))], axis=1)])
     return out
 
 
