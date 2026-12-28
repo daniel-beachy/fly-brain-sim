@@ -22,6 +22,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 15:27 UTC | lock | C9 | refreshed, E7 running
 2026-12-28 15:58 UTC | lock | C9 | refreshed, E7 running
 2026-12-28 16:51 UTC | lock | C9 | refreshed, more resting trials for E7
+2026-12-28 17:27 UTC | done | C9 | results/E7, 64 variants at 3 mV, 3 draws, 10 trials (30 at rest). The noisy kernel agrees with Brian2 over 27 runs per condition, 36 on a damaged network, and with flylite's calibration at 3.5 mV. Missed synapses hurt far less than in a quiet brain: feeding still works in 3 of 3 draws at 30% missed. Switched signs hurt earlier, at 5%. Scores take off MN9's resting rate and use the middle trial, because MN9 sometimes fires at about 100 Hz with no stimulus. Not done: 9 draws, and E5 and E6 with noise
 
 ## For the owner
 
