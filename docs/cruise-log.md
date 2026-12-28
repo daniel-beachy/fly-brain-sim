@@ -18,6 +18,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 14:51 UTC | done | C7 | results/E4, 9 draws. Missed synapses: water drifts at 10%, sugar and grooming at 20%; feeding is lost at 20% (water) and 30% (sugar). With each neuron's total input restored, nothing drifts in two thirds of the draws even with half of all synapses missed. Miscounting by a random factor leaves sugar intact up to 100% noise; water and grooming depend on the draw
 2026-12-28 14:51 UTC | done | C8 | results/E5 and E6. Leaving out the delay or the refractory period, or time steps up to 1 ms, changes nothing past the drift line. Leaving out the synaptic filter doubles the sugar response and lets activity spread. A 25% higher threshold loses water feeding, 50% loses sugar too
 2026-12-28 14:51 UTC | lock | C9
+2026-12-28 15:22 UTC | lock | C9 | refreshed, E7 running
 
 ## For the owner
 
