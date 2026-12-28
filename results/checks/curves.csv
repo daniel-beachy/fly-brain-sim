@@ -1,0 +1,57 @@
+series,level,draw,behavior,score,low,high,state,whole_brain_match,active_1hz_sugar
+weight_scale,0.8,0,sugar,0.4973,0.4633,0.535,drifts,0.8441,224
+weight_scale,0.8,0,bitter,1.0652,1.048,1.0832,ok,0.8441,224
+weight_scale,0.8,0,water,0.0608,0.0521,0.0696,lost,0.8441,224
+weight_scale,0.8,0,grooming,0.5365,0.4974,0.5758,drifts,0.8441,224
+weight_scale,1.2,0,sugar,1.131,1.0964,1.1683,ok,0.9792,397
+weight_scale,1.2,0,bitter,0.8851,0.8598,0.9109,ok,0.9792,397
+weight_scale,1.2,0,water,1.3406,1.2819,1.401,drifts,0.9792,397
+weight_scale,1.2,0,grooming,1.4216,1.3576,1.4909,drifts,0.9792,397
+keep_strong,2.0,0,sugar,0.9796,0.9458,1.015,ok,0.9989,346
+keep_strong,2.0,0,bitter,1.0016,0.977,1.0255,ok,0.9989,346
+keep_strong,2.0,0,water,0.9155,0.8712,0.9618,ok,0.9989,346
+keep_strong,2.0,0,grooming,0.8527,0.8008,0.9077,ok,0.9989,346
+keep_strong,3.0,0,sugar,0.985,0.9502,1.0186,ok,0.9947,335
+keep_strong,3.0,0,bitter,0.9771,0.955,0.9993,ok,0.9947,335
+keep_strong,3.0,0,water,0.8912,0.8512,0.933,ok,0.9947,335
+keep_strong,3.0,0,grooming,0.6216,0.5752,0.67,drifts,0.9947,335
+keep_strong,4.0,0,sugar,0.9287,0.8973,0.9625,ok,0.9777,315
+keep_strong,4.0,0,bitter,0.9677,0.9391,0.9945,ok,0.9777,315
+keep_strong,4.0,0,water,0.8464,0.8007,0.8951,ok,0.9777,315
+keep_strong,4.0,0,grooming,0.25,0.2085,0.2927,drifts,0.9777,315
+keep_strong,6.0,0,sugar,0.8928,0.8625,0.924,ok,0.9499,297
+keep_strong,6.0,0,bitter,0.9393,0.9122,0.9673,ok,0.9499,297
+keep_strong,6.0,0,water,0.6607,0.6284,0.695,drifts,0.9499,297
+keep_strong,6.0,0,grooming,-0.1257,-0.1709,-0.0793,lost,0.9499,297
+keep_strong,11.0,0,sugar,0.8016,0.7694,0.8351,ok,0.8012,244
+keep_strong,11.0,0,bitter,1.0103,0.9878,1.0334,ok,0.8012,244
+keep_strong,11.0,0,water,0.5928,0.5686,0.6187,drifts,0.8012,244
+keep_strong,11.0,0,grooming,0.023,0.0053,0.0406,lost,0.8012,244
+keep_strong,21.0,0,sugar,0.1504,0.1263,0.1769,lost,0.5986,114
+keep_strong,21.0,0,bitter,,,,not measurable,0.5986,114
+keep_strong,21.0,0,water,0.0,0.0,0.0,lost,0.5986,114
+keep_strong,21.0,0,grooming,0.0,0.0,0.0,lost,0.5986,114
+keep_random,0.5,1,sugar,0.0,0.0,0.0,lost,0.5758,62
+keep_random,0.5,1,bitter,,,,not measurable,0.5758,62
+keep_random,0.5,1,water,0.0,0.0,0.0,lost,0.5758,62
+keep_random,0.5,1,grooming,0.8135,0.7724,0.8585,ok,0.5758,62
+keep_random,0.5,2,sugar,0.0349,0.0271,0.043,lost,0.5985,60
+keep_random,0.5,2,bitter,,,,not measurable,0.5985,60
+keep_random,0.5,2,water,0.0967,0.0861,0.1066,lost,0.5985,60
+keep_random,0.5,2,grooming,0.0041,-0.02,0.0293,lost,0.5985,60
+keep_random,0.5,3,sugar,0.001,0.0,0.0024,lost,0.6107,71
+keep_random,0.5,3,bitter,,,,not measurable,0.6107,71
+keep_random,0.5,3,water,0.0,0.0,0.0,lost,0.6107,71
+keep_random,0.5,3,grooming,0.0014,0.0,0.0041,lost,0.6107,71
+shuffle,1.0,1,sugar,0.0,0.0,0.0,lost,0.0,59
+shuffle,1.0,1,bitter,,,,not measurable,0.0,59
+shuffle,1.0,1,water,0.0,0.0,0.0,lost,0.0,59
+shuffle,1.0,1,grooming,0.0,0.0,0.0,lost,0.0,59
+shuffle,1.0,2,sugar,0.0,0.0,0.0,lost,0.0,79
+shuffle,1.0,2,bitter,,,,not measurable,0.0,79
+shuffle,1.0,2,water,0.0,0.0,0.0,lost,0.0,79
+shuffle,1.0,2,grooming,0.0,0.0,0.0,lost,0.0,79
+shuffle,1.0,3,sugar,0.0,0.0,0.0,lost,0.0,64
+shuffle,1.0,3,bitter,,,,not measurable,0.0,64
+shuffle,1.0,3,water,0.0,0.0,0.0,lost,0.0,64
+shuffle,1.0,3,grooming,0.0,0.0,0.0,lost,0.0,64
