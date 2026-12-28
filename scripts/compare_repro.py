@@ -1,5 +1,5 @@
 """Compare our runs with the authors' published spike files and with numbers stated in the paper."""
-import json
+import argparse, json
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -43,6 +43,10 @@ def match(a, b, stim):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out", default="results", help="folder for the tables; results/ itself holds the Mac's")
+    out = ROOT / ap.parse_args().out
+    out.mkdir(parents=True, exist_ok=True)
     sugar = [int(i) for i in S["neu_sugar"]]
     # sugarR.parquet was made with 200 Hz input, as the notebook text says, not the code's present 150 Hz default:
     # the stimulated neurons in it fire at about 197 Hz, and they follow their input one to one.
@@ -76,7 +80,6 @@ def main():
     cost = dict(conditions=len(metas), median_trial_s=float(np.median([x for m in metas for x in m["trial_s"][1:]])),
                 median_build_s=float(np.median([m["build_s"] for m in metas])), max_peak_rss_gb=max(m["peak_rss_gb"] for m in metas))
 
-    out = ROOT / "results"
     t1.to_csv(out / "repro_vs_authors.csv", index=False)
     t2.to_csv(out / "repro_dose_curve.csv", index=False)
     (out / "repro_summary.json").write_text(json.dumps(dict(authors_split_half=half, other_circuits=extra, cost_two_at_a_time=cost), indent=1) + "\n")
