@@ -1,0 +1,78 @@
+"""Scores of a variant against the full model, with 95% intervals (docs/PLAN.md, "The behavior battery")."""
+import json
+from functools import lru_cache
+
+import numpy as np
+import pandas as pd
+
+from . import data
+
+FULL = data.ROOT / "results/battery_full.json"
+FULL_RATES = data.ROOT / "results/battery_full_rates.parquet"
+BEHAVIORS = ["sugar", "bitter", "water", "grooming"]
+DRIFT, LOST = (0.8, 1.25), (0.2, 5.0)
+MIN_SUGAR = 0.2  # below this share of the full MN9 rate there is no feeding left for bitter to block
+
+
+@lru_cache
+def full():
+    return json.loads(FULL.read_text())
+
+
+def _values(r):
+    """Raw behavior values from mean readouts, given as arrays (one entry per resample)."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return {"sugar": r["sugar_100"], "water": r["water"], "grooming": r["jonCE_100"] - r["jonF_100"],
+                "bitter": 1 - r["sugar_100_bitter_100"] / r["sugar_100"]}
+
+
+def _resample(readouts, rng, n):
+    out = {}
+    for c, x in readouts.items():
+        x = np.asarray(x, float)
+        out[c] = np.concatenate([[x.mean()], x[rng.integers(0, len(x), (n, len(x)))].mean(axis=1)])
+    return out
+
+
+def score(readouts, ref=None, n=4000, seed=0):
+    """Behavior -> score, low, high. The interval resamples the trials of both the variant and the full model.
+
+    Bitter blocking is None when MN9 answers sugar at less than 20% of the full rate.
+    """
+    rng = np.random.default_rng(seed)
+    a, b = _values(_resample(readouts, rng, n)), _values(_resample(ref or full()["readout_hz"], rng, n))
+    out = {}
+    for k in BEHAVIORS:
+        if k == "bitter" and a["sugar"][0] < MIN_SUGAR * b["sugar"][0]:
+            out[k] = None
+            continue
+        s = a[k] / b[k]
+        ok = s[np.isfinite(s)]
+        lo, hi = np.percentile(ok, [2.5, 97.5])
+        out[k] = dict(score=float(s[0]), low=float(lo), high=float(hi))
+    return out
+
+
+def state(s):
+    """'ok', 'drifts' or 'lost'. Drifting and losing count only if the whole interval is outside the band."""
+    if s is None:
+        return "not measurable"
+    if (s["score"] < LOST[0] and s["high"] < LOST[0]) or (s["score"] > LOST[1] and s["low"] > LOST[1]):
+        return "lost"
+    if (s["score"] < DRIFT[0] and s["high"] < DRIFT[0]) or (s["score"] > DRIFT[1] and s["low"] > DRIFT[1]):
+        return "drifts"
+    return "ok"
+
+
+def whole_brain_match(rates, trials, reference=None):
+    """Correlation with the full model at sugar 100 Hz over the neurons active there, without the stimulated ones."""
+    if reference is None:
+        if not FULL_RATES.exists():
+            return None
+        reference = pd.read_parquet(FULL_RATES)
+    a, b = (d[d.condition == "sugar_100"].set_index("neuron").spikes for d in (rates, reference))
+    b = b.drop(data.stimuli()["neu_sugar"], errors="ignore")
+    x = a.reindex(b.index, fill_value=0).to_numpy(float) / trials
+    if x.std() == 0:
+        return 0.0
+    return float(np.corrcoef(x, b)[0, 1])
