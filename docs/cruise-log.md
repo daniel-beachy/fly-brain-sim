@@ -10,3 +10,9 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 13:59 UTC | done | C2 | Experiment code in fbs/ (kernel, damage, battery, scores), with tests. The experiments run on a compiled kernel instead of Brian2: 0.06 s a trial against 6.8, and the same spike count for every neuron in all 810 reproduction trials. Water rate 260 Hz (MN9 52 Hz). Reference battery at 30 trials in results/battery_full.json. Sanity checks 1 and 2 pass as tests. Not checked: the kernel's background noise against Brian2, which belongs to C9
 
 ## For the owner
+
+- **2026-12-28, C2: own simulator.** The experiments use `fbs/kernel.cpp` in place of Brian2, because it is about 100 times faster and gives identical spikes (`results/cloud/kernel_vs_brian.csv`, `tests/test_kernel.py`). To go back, run a variant's damaged connection table through `scripts/run_condition.py`; `tests/test_kernel.py` shows how.
+- **2026-12-28, C2: 30 trials instead of 10** for every variant with a quiet brain, since time no longer limits it. Change `TRIALS` in `fbs/battery.py`.
+- **2026-12-28, C2: water at 260 Hz.** 180 Hz is the first level above the plan's 15 Hz, but MN9 still rises steeply there, so a small change would look large. At 260 Hz it answers about as strongly as to sugar. Change `WATER_HZ` in `fbs/battery.py`, then run everything again.
+- **2026-12-28, C2: connection damage hits every connection**, including those of the stimulated and readout neurons. Those neurons are only spared from being removed or having their sign switched as a whole.
+- **2026-12-28: a fourth simulation.** The plan allows 3 simulations at once. While C1's three were running I also ran short kernel checks (seconds to a minute each), so for a few minutes there were four. Nothing failed and the results are identical to the Mac's. I stopped once I noticed.
