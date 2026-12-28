@@ -9,14 +9,16 @@ from . import data
 
 FULL = data.ROOT / "results/battery_full.json"
 FULL_RATES = data.ROOT / "results/battery_full_rates.parquet"
+NOISY = data.ROOT / "results/battery_noisy.json"  # the undamaged model with background activity: E7's reference
+NOISY_RATES = data.ROOT / "results/battery_noisy_rates.parquet"
 BEHAVIORS = ["sugar", "bitter", "water", "grooming"]
 DRIFT, LOST = (0.8, 1.25), (0.2, 5.0)
 MIN_SUGAR = 0.2  # below this share of the full MN9 rate there is no feeding left for bitter to block
 
 
 @lru_cache
-def full():
-    return json.loads(FULL.read_text())
+def full(noisy=False):
+    return json.loads((NOISY if noisy else FULL).read_text())
 
 
 def _values(r):
@@ -69,12 +71,12 @@ def agreed(draws):
     return -(-2 * draws // 3)
 
 
-def whole_brain_match(rates, trials, reference=None):
+def whole_brain_match(rates, trials, noisy=False):
     """Correlation with the full model at sugar 100 Hz over the neurons active there, without the stimulated ones."""
-    if reference is None:
-        if not FULL_RATES.exists():
-            return None
-        reference = pd.read_parquet(FULL_RATES)
+    f = NOISY_RATES if noisy else FULL_RATES
+    if not f.exists():
+        return None
+    reference = pd.read_parquet(f)
     a, b = (d[d.condition == "sugar_100"].set_index("neuron").spikes for d in (rates, reference))
     b = b.drop(data.stimuli()["neu_sugar"], errors="ignore")
     x = a.reindex(b.index, fill_value=0).to_numpy(float) / trials

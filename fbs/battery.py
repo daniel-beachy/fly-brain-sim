@@ -22,6 +22,9 @@ CONDITIONS = {
 }
 
 
+SCORED = [c for c in CONDITIONS if c not in ("sugar_40", "sugar_60", "sugar_200")]  # the ones a score needs
+
+
 def protected():
     """Neurons that damage must leave alone: everything the battery stimulates or reads out."""
     s = data.stimuli()
@@ -43,7 +46,7 @@ def run(model, trials=TRIALS, conditions=CONDITIONS):
     return readouts, pd.concat(rates, ignore_index=True)
 
 
-def run_variant(full, name, steps, out, raw, trials=TRIALS, about=None):
+def run_variant(full, name, steps, out, raw, trials=TRIALS, about=None, conditions=CONDITIONS, noisy=False):
     """Run one variant and write raw/<name>.parquet and out/<name>.json. Skips a variant whose JSON exists."""
     out, raw = Path(out), Path(raw)
     f = out / f"{name}.json"
@@ -51,13 +54,13 @@ def run_variant(full, name, steps, out, raw, trials=TRIALS, about=None):
         return False
     t0 = time.time()
     m = damage.apply(full, steps, protected())
-    readouts, rates = run(m, trials)
+    readouts, rates = run(m, trials, conditions)
     raw.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     rates.to_parquet(raw / f"{name}.parquet", index=False)
     active = {c: int((g.spikes >= trials).sum()) for c, g in rates.groupby("condition", sort=False)}
     res = dict(variant=name, **(about or {}), steps=steps, trials=trials, water_hz=WATER_HZ, connections=len(m.w),
-               active_1hz=active, whole_brain_match=scores.whole_brain_match(rates, trials), readout_hz=readouts,
+               active_1hz=active, whole_brain_match=scores.whole_brain_match(rates, trials, noisy), readout_hz=readouts,
                seconds=round(time.time() - t0, 1))
     tmp = f.with_suffix(".tmp")
     tmp.write_text(json.dumps(res) + "\n")

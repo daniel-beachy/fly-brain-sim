@@ -6,6 +6,7 @@ is random) and its damage steps. Series that change a number both ways are split
 from dataclasses import dataclass
 
 DRAWS = tuple(range(1, 10))
+NOISE = 3.0  # mV, the background activity of E7
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,7 @@ EXPERIMENTS = {
     "checks": _checks(),
     "E1": _random("dead", "dead", "fraction", (0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5), rescaled=True),
     "E2": _random("flip", "flip", "fraction", (0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.25)) +
-          _random("flip_neuron", "flip_neuron", "fraction", (0.001, 0.005, 0.01, 0.02, 0.05, 0.1)),
+          _random("flip_neuron", "flip_neuron", "fraction", (0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.35)),
     "E3": _coarse(),
     "E4": _random("missed_synapses", "drop_synapses", "p", (0.05, 0.1, 0.2, 0.3, 0.5), rescaled=True) +
           _random("weight_noise", "weight_noise", "cv", (0.1, 0.25, 0.5, 1.0)),
