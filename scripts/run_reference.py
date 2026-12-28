@@ -37,7 +37,7 @@ def write(model, conditions, out, out_rates, **more):
     mean = {k: [round(np.mean(v), 2), round(np.std(v, ddof=1) / np.sqrt(n), 2)] for k, v in readouts.items()}
     active = {c: int((g.spikes >= n).sum()) for c, g in rates.groupby("condition", sort=False)}
     res = dict(variant="full", steps=[], trials=n, water_hz=battery.WATER_HZ, **more, readout_mean_sem=mean, readout_median={k: float(np.median(v)) for k, v in readouts.items()},
-               trials_locked={k: sum(x > 60 for x in v) for k, v in readouts.items()}, active_1hz=active, readout_hz=readouts)
+               trials_above_60hz={k: sum(x > 60 for x in v) for k, v in readouts.items()}, active_1hz=active, readout_hz=readouts)
     rates.to_parquet(out_rates, index=False)
     out.write_text(json.dumps(res, indent=1) + "\n")
     print(out.name, json.dumps(mean))
