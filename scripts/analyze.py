@@ -40,8 +40,10 @@ def breaks(c):
              for s in (("drifts", "lost"), ("lost",), ("not measurable",), ("ok",))}
         first = lambda s: next((x for x in levels if n[s][x] >= need), None)
         d, l = first(("drifts", "lost")), first(("lost",))
+        # the draws disagree here: too few still work, and too few have drifted or can't be measured
+        mixed = next((x for x in levels if all(n[s][x] < need for s in (("ok",), ("drifts", "lost"), ("not measurable",)))), None)
         at = levels.index(d) if d is not None else len(levels)
-        rows.append(dict(series=series, behavior=b, drifts_at=d, lost_at=l, not_measurable_at=first(("not measurable",)),
+        rows.append(dict(series=series, behavior=b, mixed_at=mixed, drifts_at=d, lost_at=l, not_measurable_at=first(("not measurable",)),
                          ok_again_at=next((x for x in levels[at + 1:] if n[("ok",)][x] >= need), None),
                          tested_up_to=levels[-1]))
     return pd.DataFrame(rows)

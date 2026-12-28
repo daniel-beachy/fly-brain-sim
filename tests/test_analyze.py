@@ -24,3 +24,9 @@ def test_single_run_and_never_breaking():
 def test_recovery_is_reported():
     b = breaks(curve(["ddd", "ooo", "nnn"])).iloc[0]
     assert (b.drifts_at, b.ok_again_at, b.not_measurable_at) == (1, 2, 3)
+
+
+def test_disagreeing_draws_are_mixed():
+    b = breaks(curve(["ooo", "odn", "ddd"])).iloc[0]
+    assert (b.mixed_at, b.drifts_at) == (2, 3)
+    assert pd.isna(breaks(curve(["ooo", "ood"])).iloc[0].mixed_at)

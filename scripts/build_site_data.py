@@ -56,9 +56,10 @@ def points(c, series, level):
         n = len(g)
         need = scores.agreed(n)
         lost, off, nm = (g.state == "lost").sum(), g.state.isin(["drifts", "lost"]).sum(), (g.state == "not measurable").sum()
-        state = "not measurable" if nm >= need else "lost" if lost >= need else "drifts" if off >= need else "ok"
+        ok = (g.state == "ok").sum()
+        state = "not measurable" if nm >= need else "lost" if lost >= need else "drifts" if off >= need else "ok" if ok >= need else "mixed"
         v = g.dropna(subset=["score"])
-        out[b] = dict(state=state, draws=[None if np.isnan(x) else round(x, 3) for x in g.score])
+        out[b] = dict(state=state, counts=[int(ok), int(off - lost), int(lost), int(nm)], draws=[None if np.isnan(x) else round(x, 3) for x in g.score])
         if len(v) and state != "not measurable":
             out[b].update(score=round(v.score.mean(), 3), low=round(v.low.min(), 3), high=round(v.high.max(), 3))
     return out
@@ -68,7 +69,7 @@ def breaks(b, series, fmt):
     out = {}
     for r in b[b.series == series].itertuples():
         f = lambda x: None if pd.isna(x) else fmt(x)
-        out[r.behavior] = dict(drifts=f(r.drifts_at), lost=f(r.lost_at), not_measurable=f(r.not_measurable_at),
+        out[r.behavior] = dict(mixed=f(r.mixed_at), drifts=f(r.drifts_at), lost=f(r.lost_at), not_measurable=f(r.not_measurable_at),
                                ok_again=f(r.ok_again_at), tested=fmt(r.tested_up_to))
     return out
 
