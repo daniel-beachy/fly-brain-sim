@@ -16,8 +16,9 @@
 #include <cmath>
 
 // Normal random numbers, 256 at a time: xoshiro128+ in 16 independent lanes, then Box-Muller.
+typedef uint32_t Lanes __attribute__((vector_size(64)));  // 16 numbers handled as one, in GCC and Clang
 struct Normals {
-    uint32_t s[4][16];
+    Lanes s[4];
     explicit Normals(uint64_t seed) {
         for (int i = 0; i < 4; i++) for (int l = 0; l < 16; l++) {  // splitmix64
             uint64_t z = (seed += 0x9e3779b97f4a7c15ULL);
@@ -27,13 +28,14 @@ struct Normals {
     }
     void fill(float *out) {
         uint32_t r[256];
-        for (int b = 0; b < 256; b += 16)
-            for (int l = 0; l < 16; l++) {
-                r[b + l] = s[0][l] + s[3][l];
-                const uint32_t t = s[1][l] << 9;
-                s[2][l] ^= s[0][l]; s[3][l] ^= s[1][l]; s[1][l] ^= s[2][l]; s[0][l] ^= s[3][l];
-                s[2][l] ^= t; s[3][l] = (s[3][l] << 11) | (s[3][l] >> 21);
-            }
+        Lanes s0 = s[0], s1 = s[1], s2 = s[2], s3 = s[3];
+        for (int b = 0; b < 256; b += 16) {
+            const Lanes sum = s0 + s3, t = s1 << 9;
+            std::memcpy(r + b, &sum, sizeof sum);
+            s2 ^= s0; s3 ^= s1; s1 ^= s2; s0 ^= s3;
+            s2 ^= t; s3 = (s3 << 11) | (s3 >> 21);
+        }
+        s[0] = s0; s[1] = s1; s[2] = s2; s[3] = s3;
         // Box-Muller with its own log and sine, because calls to the maths library would stop the compiler from doing
         // eight or more at a time. Errors stay below 4e-6. The angle is drawn in one quarter turn; two bits give the signs.
         int32_t e[128], bits[128];
