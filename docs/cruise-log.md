@@ -24,6 +24,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 16:51 UTC | lock | C9 | refreshed, more resting trials for E7
 2026-12-28 17:27 UTC | done | C9 | results/E7, 64 variants at 3 mV, 3 draws, 10 trials (30 at rest). The noisy kernel agrees with Brian2 over 27 runs per condition, 36 on a damaged network, and with flylite's calibration at 3.5 mV. Missed synapses hurt far less than in a quiet brain: feeding still works in 3 of 3 draws at 30% missed. Switched signs hurt earlier, at 5%. Scores take off MN9's resting rate and use the middle trial, because MN9 sometimes fires at about 100 Hz with no stimulus. Not done: 9 draws, and E5 and E6 with noise
 2026-12-28 17:27 UTC | lock | C10
+2026-12-28 17:44 UTC | done | C10 | scripts/analyze.py writes the break-point table, results/summary.csv, breaks.csv and facts.json; docs/RESULTS.md says what was found, how sure, and what it doesn't show. A fresh subagent checked every claim twice; 6 were wrong and about 20 went too far, all fixed. It also corrects my C9 line: whether wrong signs hurt more with background activity is unclear from 3 draws. checks.md is complete
 
 ## For the owner
 
