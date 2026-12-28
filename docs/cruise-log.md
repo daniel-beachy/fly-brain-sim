@@ -20,6 +20,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 14:51 UTC | lock | C9
 2026-12-28 15:22 UTC | lock | C9 | refreshed, E7 running
 2026-12-28 15:27 UTC | lock | C9 | refreshed, E7 running
+2026-12-28 15:58 UTC | lock | C9 | refreshed, E7 running
 
 ## For the owner
 
