@@ -28,6 +28,7 @@ Newest last. One line per event: `YYYY-MM-DD HH:MM UTC | lock, done or blocked |
 2026-12-28 17:44 UTC | lock | C11
 2026-12-28 17:47 UTC | done | C11 | Live at https://daniel-beachy.github.io/fly-brain-sim/, workflow green. Seen at 1440, 1024 and 375 px, light and dark, on the live site; slider by keyboard and click, tooltips, tables and a failed load tried. The first publish lacked its data file because .gitignore had data/ in it; fixed and published again. A fresh clone rebuilds every table and the page's data identically. C12 is next: results/raw is git-ignored, so the neuron-type summary needs its E1 variants run again (about 15 minutes). Merged wip-C2 to C11 branches can't be deleted from the cloud. Not tried on a real phone, Safari or Firefox. Subagents: 1 Opus (checked the claims twice)
 2026-12-28 18:06 UTC | lock | C12
+2026-12-28 18:45 UTC | lock | C12 | refreshed, results in, claims being checked
 
 ## For the owner
 
