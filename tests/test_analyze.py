@@ -6,7 +6,7 @@ from scripts.analyze import breaks
 def curve(states, draws=(1, 2, 3)):
     """states: one string per level, one letter per draw: o ok, d drifts, l lost, n not measurable"""
     full = dict(o="ok", d="drifts", l="lost", n="not measurable")
-    return pd.DataFrame([dict(series="x", behavior="sugar", level=i + 1, draw=d, state=full[c])
+    return pd.DataFrame([dict(series="x", behavior="sugar", level=i + 1, draw=d, state=full[c], score=dict(o=1, d=0.5, l=0, n=None)[c])
                          for i, s in enumerate(states) for d, c in zip(draws, s)])
 
 
