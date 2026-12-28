@@ -70,4 +70,4 @@ With noise the kernel and Brian2 draw different random numbers, so this compares
 | 3.5 mV, 300 ms | Mean rate (Hz) | 4.300 ± 0.148 (90) | 4.331 ± 0.169 (9) | 4.295 | 0.41 |
 | 3.5 mV, 300 ms | Share of neurons that fired | 0.259 ± 0.002 (90) | 0.258 ± 0.002 (9) | 0.256 | 0.28 |
 
-**Locking.** In some damaged networks MN9 fires strongly (above 60 Hz) without any stimulus. With 5% of the connections switched (draw 1), 3 mV of noise and no stimulus, it does so in 16 of 30 kernel trials and in 3 of 12 Brian2 trials (p = 0.17), so it belongs to the model and not to the kernel.
+**Locking.** In some damaged networks MN9 fires strongly (above 60 Hz) without any stimulus. With 5% of the connections switched (draw 1), 3 mV of noise and no stimulus, it does so in 68 of 180 kernel trials and in 11 of 36 Brian2 trials (p = 0.45), so the authors' simulator does it too.

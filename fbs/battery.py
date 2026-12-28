@@ -24,6 +24,7 @@ CONDITIONS = {
 
 # With background activity (E7): only what a score needs, plus "rest", because MN9 then fires a little without any stimulus.
 NOISY_TRIALS = 10
+REST_TRIALS = 30  # more at rest: a few trials there fire strongly, and the resting rate goes into every feeding score
 NOISY = ["rest", "sugar_100", "sugar_100_bitter_100", "water", "jonCE_100", "jonF_100"]
 CONDITIONS_ALL = {**CONDITIONS, "rest": ([], "id_mn9", 1009)}
 
@@ -41,7 +42,8 @@ def run(model, trials=TRIALS, conditions=CONDITIONS):
     readouts, rates = {}, []
     for name in conditions:
         groups, readout, seed = CONDITIONS_ALL[name]
-        c = sim.run(model, [(s[g], hz) for g, hz in groups], seed, trials)
+        n = max(trials, REST_TRIALS) if name == "rest" else trials
+        c = sim.run(model, [(s[g], hz) for g, hz in groups], seed, n)
         readouts[name] = c[:, s[readout][0]].tolist()
         tot = c.sum(axis=0)
         nz = np.flatnonzero(tot)
@@ -61,7 +63,7 @@ def run_variant(full, name, steps, out, raw, trials=TRIALS, about=None, conditio
     raw.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     rates.to_parquet(raw / f"{name}.parquet", index=False)
-    active = {c: int((g.spikes >= trials).sum()) for c, g in rates.groupby("condition", sort=False)}
+    active = {c: int((g.spikes >= len(readouts[c])).sum()) for c, g in rates.groupby("condition", sort=False)}
     res = dict(variant=name, **(about or {}), steps=steps, trials=trials, water_hz=WATER_HZ, connections=len(m.w),
                active_1hz=active, whole_brain_match=scores.whole_brain_match(rates, trials, noisy), readout_hz=readouts,
                seconds=round(time.time() - t0, 1))

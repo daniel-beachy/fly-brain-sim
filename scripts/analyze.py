@@ -109,6 +109,7 @@ def main():
         everything.append((exp, summary(c), b))
     if len(sys.argv) > 1:
         return
+    warnings.filterwarnings("ignore", "The behavior of DataFrame concatenation")
     s, b = (pd.concat([x[i].assign(experiment=x[0]) for x in everything]) for i in (1, 2))
     s.round(3).to_csv(ROOT / "results/summary.csv", index=False)
     b.to_csv(ROOT / "results/breaks.csv", index=False)

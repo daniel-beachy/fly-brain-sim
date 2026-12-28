@@ -4,7 +4,7 @@ With noise the two cannot give the same spikes (their random numbers differ), so
 rates over 300 ms at the three noise levels flylite calibrated, and MN9 with sugar at 100 Hz and the noise used in E7.
 
   pixi run python scripts/check_noise.py brian 1     # one Brian2 seed; run seeds 1 to 27, up to 3 at once (about a minute each)
-  pixi run python scripts/check_noise.py locking 1   # one Brian2 trial of a damaged network; run seeds 1 to 12
+  pixi run python scripts/check_noise.py locking 1   # one Brian2 trial of a damaged network; run seeds 1 to 36
   pixi run python scripts/check_noise.py compare     # then this: writes results/noise_check.csv and results/checks_noise.md
 """
 import json, sys, time
@@ -129,13 +129,13 @@ def compare():
             lines.append(f"| {s:g} mV, {dur} ms{', sugar 100 Hz' if dur == 1000 else ''} | {name} | {k:.3f} ± {sd:.3f} ({len(K)}) | {b:.3f} ± {np.std(X, ddof=1):.3f} ({len(X)}) | {'' if np.isnan(f) else format(f, '.3f')} | {p:.2f} |")
     # locking: MN9 above 60 Hz for the trial, in a damaged network
     m = damage.apply(full, [dict(kind="flip", fraction=0.05, draw=1), dict(kind="neuron", sigma=NOISE)], battery.protected())
-    k = np.concatenate(list(pool.map(_locking_runs, [(m, seed) for seed in (61, 62, 63)])))[:, data.stimuli()["id_mn9"][0]]
+    k = np.concatenate(list(pool.map(_locking_runs, [(m, seed) for seed in range(61, 79)])))[:, data.stimuli()["id_mn9"][0]]
     x = [json.loads(f.read_text())[f"{NOISE}_1000"]["mn9"] for f in sorted(RAW.glob("locking_*.json"))]
     p = fisher_exact([[sum(k > 60), sum(k <= 60)], [sum(i > 60 for i in x), sum(i <= 60 for i in x)]]).pvalue
     ok &= p > 0.01
     lock = [f"**Locking.** In some damaged networks MN9 fires strongly (above 60 Hz) without any stimulus. With 5% of the connections switched (draw 1), {NOISE:g} mV of noise "
             f"and no stimulus, it does so in {sum(k > 60)} of {len(k)} kernel trials and in {sum(i > 60 for i in x)} of {len(x)} Brian2 trials (p = {p:.2f}), "
-            "so it belongs to the model and not to the kernel.", ""]
+            "so the authors' simulator does it too.", ""]
     md = ["## 8. Background activity: " + ("**pass**" if ok else "**FAIL**"), "",
           "With noise the kernel and Brian2 draw different random numbers, so this compares averages. Each column gives the mean, the spread "
           "between runs and (in brackets) the number of runs. `flylite` published one run per level "
