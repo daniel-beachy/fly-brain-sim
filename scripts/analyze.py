@@ -4,12 +4,15 @@
   pixi run python scripts/analyze.py E1
 
 Writes results/<experiment>/curves.csv (one line per variant and behavior) and breaks.csv (one per series and
-behavior). The rules are in docs/PLAN.md, "What counts as a result".
+behavior), and over all experiments results/summary.csv (one line per series, level and behavior: the middle draw, the
+range over draws, and how many draws work, drift or are lost), results/breaks.csv, and the table in docs/RESULTS.md.
+The rules are in docs/PLAN.md, "What counts as a result".
 """
-import json, sys
+import json, sys, warnings
 from pathlib import Path
 
 import pandas as pd
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -50,7 +53,44 @@ def breaks(c):
     return pd.DataFrame(rows)
 
 
+def summary(c):
+    warnings.filterwarnings("ignore", "Mean of empty slice")  # bitter blocking where no draw can be measured
+    rows = []
+    for (series, level, b), g in c.groupby(["series", "level", "behavior"], sort=False):
+        n = g.state.value_counts()
+        rows.append(dict(series=series, level=level, behavior=b, median=g.score.median(), lowest=g.score.min(), highest=g.score.max(), draws=len(g),
+                         **{k: int(n.get(s, 0)) for k, s in (("work", "ok"), ("drift", "drifts"), ("lost", "lost"), ("not_measurable", "not measurable"))},
+                         whole_brain_match=g.whole_brain_match.median(), active_1hz_sugar=g.active_1hz_sugar.median()))
+    return pd.DataFrame(rows)
+
+
+HEADLINE = [("dead", "Dead neurons", "{:.0%}"), ("missed_synapses", "Missed synapses", "{:.0%}"), ("missed_synapses_rescaled", "Missed synapses, input topped up", "{:.0%}"),
+            ("weight_noise", "Miscounted synapses (random error)", "{:.0%}"), ("coarse", "Coarser strengths (levels left)", "{:.0f}"),
+            ("coarse_rescaled", "Coarser strengths, input topped up", "{:.0f}"), ("flip", "Switched connections", "{:.0%}"), ("flip_neuron", "Switched neurons", "{:.0%}")]
+
+
+def headline(b, s):
+    """The break-point table as Markdown."""
+    L = ["| Damage | Sugar | Bitter blocking | Water | Grooming |", "|---|---|---|---|---|"]
+    for series, name, fmt in HEADLINE:
+        cells = []
+        for beh in scores.BEHAVIORS:
+            r = b[(b.series == series) & (b.behavior == beh)].iloc[0]
+            f = lambda x: fmt.format(x)
+            t = [f"{w} {f(r[k])}" for w, k in (("drifts", "drifts_at"), ("lost", "lost_at")) if pd.notna(r[k])]
+            if pd.notna(r.drifts_at) and r.drifts_at == r.lost_at:
+                t = t[1:]
+            if pd.notna(r.mixed_at) and pd.isna(r.drifts_at):
+                t.append(f"draws disagree from {f(r.mixed_at)}")
+            if pd.notna(r.not_measurable_at):
+                t.append(f"not measurable at {f(r.not_measurable_at)}")
+            cells.append(", ".join(t) or f"holds to {f(r.tested_up_to)}")
+        L.append(f"| {name} | " + " | ".join(cells) + " |")
+    return "\n".join(L)
+
+
 def main():
+    everything = []
     for exp in sys.argv[1:] or EXPERIMENTS:
         c = curves(exp)
         if c.empty:
@@ -61,6 +101,20 @@ def main():
         b.to_csv(out / "breaks.csv", index=False)
         print(exp, f"{c.groupby(['series', 'level', 'draw']).ngroups} of {len(EXPERIMENTS[exp])} variants")
         print(b.to_string(index=False))
+        everything.append((exp, summary(c), b))
+    if len(sys.argv) > 1:
+        return
+    s, b = (pd.concat([x[i].assign(experiment=x[0]) for x in everything]) for i in (1, 2))
+    s.round(3).to_csv(ROOT / "results/summary.csv", index=False)
+    b.to_csv(ROOT / "results/breaks.csv", index=False)
+    doc = ROOT / "docs/RESULTS.md"
+    if doc.exists():
+        t = doc.read_text()
+        for tag, keep in (("quiet", b.experiment != "E7"), ("noisy", b.experiment == "E7")):
+            x, y = f"<!-- {tag} table, written by scripts/analyze.py -->\n", f"\n<!-- end of {tag} table -->"
+            if x in t and keep.any():
+                t = t[:t.index(x) + len(x)] + headline(b[keep], s) + t[t.index(y):]
+        doc.write_text(t)
 
 
 if __name__ == "__main__":

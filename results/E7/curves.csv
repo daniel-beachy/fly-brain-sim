@@ -1,0 +1,13 @@
+series,level,draw,behavior,score,low,high,state,whole_brain_match,active_1hz_sugar
+coarse,8,0,sugar,1.4,1.2333,1.62,ok,0.9865,16351
+coarse,8,0,bitter,1.0053,0.9091,1.1255,ok,0.9865,16351
+coarse,8,0,water,1.8857,1.5429,2.25,drifts,0.9865,16351
+coarse,8,0,grooming,0.5455,0.4348,0.7609,drifts,0.9865,16351
+coarse,4,0,sugar,0.2909,-1.3269,0.6607,drifts,0.9456,16027
+coarse,4,0,bitter,2.5463,-1.931,19.93,ok,0.9456,16027
+coarse,4,0,water,0.6571,-1.8824,1.3448,ok,0.9456,16027
+coarse,4,0,grooming,0.6818,0.5227,0.8095,ok,0.9456,16027
+coarse,2,0,sugar,0.1273,0.0364,0.1923,lost,0.8116,16929
+coarse,2,0,bitter,,,,not measurable,0.8116,16929
+coarse,2,0,water,0.4286,0.2895,0.5667,drifts,0.8116,16929
+coarse,2,0,grooming,0.9545,0.8333,1.1429,ok,0.8116,16929
