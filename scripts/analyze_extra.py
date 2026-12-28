@@ -4,7 +4,7 @@
   pixi run python scripts/analyze_extra.py --collect CLASSES  # after a new E8 run: gather its raw spikes first
 
 1. More draws: results/E8/more_draws.csv (the first 9 draws, the 18 new ones, and all 27, level by level) and
-   break_points.csv (where each behavior breaks with 9 and with 27 draws).
+   break_points.csv (where each behavior breaks with 9 and with 27 draws); facts.json, a few figures the text quotes.
 2. The sugar curve: results/sugar_curve/curve.csv (MN9 at 40, 60, 100 and 200 Hz under each kind of damage).
 3. Neuron types: results/neuron_types/ (what the dead-neuron runs do to the neurons that survive, by class and type).
 
@@ -123,6 +123,33 @@ def sugar_curve():
     return t
 
 
+def details():
+    """A few figures that docs/RESULTS.md quotes, draw by draw: results/E8/facts.json."""
+    ref = {k: np.mean(v) for k, v in scores.full()["readout_hz"].items()}
+
+    def draws(series, level):
+        c = pd.read_csv(OUT / FIRST[series] / "curves.csv")
+        c = c[(c.series == series) & (c.level == level)].pivot(index="draw", columns="behavior", values=["state", "score"])
+        name = {v.draw: OUT / e / f"{v.name}.json" for e in (FIRST[series], "E8") for v in EXPERIMENTS[e] if (v.series, v.level) == (series, level)}
+        hz = pd.DataFrame({d: {k: np.mean(v) for k, v in json.loads(name[d].read_text())["readout_hz"].items()} for d in c.index}).T
+        return c, hz
+
+    out = {}
+    for s in ("dead", "missed_synapses"):
+        c, hz = draws(s, 0.35 if s == "dead" else 0.2)
+        bad = c["state"].grooming.isin(["drifts", "lost"]) & (c["score"].grooming < 1)
+        out[f"grooming_{s}"] = dict(draws=len(hz), score_fell=int(bad.sum()), right_touch_kept_median_all=round((hz.jonCE_100 / ref["jonCE_100"]).median(), 2),
+                                    fell_with_right_touch_below_80_percent=int((hz.jonCE_100[bad] < 0.8 * ref["jonCE_100"]).sum()), fell_with_wrong_touch_above_5_hz=int((hz.jonF_100[bad] > 5).sum()),
+                                    wrong_touch_hz_median_where_fell=round(hz.jonF_100[bad].median(), 1), wrong_touch_hz_undamaged=round(ref["jonF_100"], 1))
+    for s, x in (("dead_rescaled", 0.35), ("weight_noise", 1.0)):
+        c, hz = draws(s, x)
+        h = hz.sugar_40[c["state"].sugar == "ok"]
+        out[f"mn9_at_40_hz_where_sugar_works_{s}"] = dict(draws=len(hz), sugar_works=len(h), lowest=round(h.min(), 1), median=round(h.median(), 1), highest=round(h.max(), 1), undamaged=round(ref["sugar_40"], 1))
+    for s, x in (("dead", 0.35), ("missed_synapses", 0.2), ("flip", 0.1), ("flip_neuron", 0.2)):
+        out[f"mn9_at_200_hz_{s}"] = dict(zip(("quarter", "median", "three_quarters"), draws(s, x)[1].sugar_200.quantile([.25, .5, .75]).round(1).tolist()))
+    (OUT / "E8/facts.json").write_text(json.dumps(out, indent=1) + "\n")
+
+
 def collect(classes):
     """Spikes in the dead-neuron runs of E8, and the class of every neuron that fires at 1 Hz or more in any of them."""
     for f, md5 in MD5.items():
@@ -217,6 +244,7 @@ def main():
         collect(a.collect)
     pd.set_option("display.width", 220, "display.max_columns", 40, "display.max_rows", 200)
     print(more_draws().round(2).to_string(index=False))
+    details()
     print(sugar_curve().round(2).iloc[:, :8].to_string(index=False))
     print(neuron_types()[0].query("band == 'all rates'").round(2).to_string(index=False))
 

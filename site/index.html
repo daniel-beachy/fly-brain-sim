@@ -25,6 +25,7 @@
 <ul>
 <li><b>Sugar feeding needs enough input, not every synapse.</b> Miss 30% of all synapses at random and sugar feeding is gone in nine of nine tries. Miss half, but strengthen the rest so every neuron gets as much input as before, and it works in 27 of 27. Water and grooming are less forgiving.</li>
 <li><b>With one neuron in ten dead, most behaviors usually hold.</b> Sugar feeding still works in 19 of 27 tries, but water feeding in only 15, and all four behaviors together in 12. Which neurons die matters a lot.</li>
+<li><b>Damage can also blur what a signal means.</b> With a third of the neurons dead, the grooming neuron usually still fires at the right touch. When grooming fails, it is mostly because that neuron now answers the wrong touch too.</li>
 <li><b>Wrong signs do a lot of harm.</b> A connection either excites or inhibits its target. Switch 10% of them to the other kind, and sugar feeding drifts or fails in 21 of 27 tries.</li>
 <li><b>Stronger sugar largely makes up for missing synapses.</b> With 20% missed, the model ignores a faint taste it would normally just notice. With sugar twice as strong as in the other tests, it responds at 86% of the normal rate for that strength.</li>
 <li><b>Rough strengths will do for feeding.</b> With eight standard strengths in place of exact synapse counts, the model still feeds on sugar and water. With four, both drift, and grooming already does with eight.</li>
@@ -34,7 +35,7 @@
 </section>
 <section aria-labelledby="h-panels">
 <h2 id="h-panels">Damage it yourself</h2>
-<p>Move a slider to step through the levels that were run. Nothing is simulated in your browser: every point comes from real runs. Random damage was done nine times with different random picks, 27 times at most levels near a break, and three times with background activity; the number is the middle one, and the shaded range and thin line over each bar cover all of them. The scale ends at 1.5; higher scores sit at the edge. The colored mark counts tries, so it can differ from what the middle number suggests: tries that drift up and down can average out.</p>
+<p>Move a slider to step through the levels that were run. Nothing is simulated in your browser: every point comes from real runs. Random damage was done nine times with different random picks, 27 times at most levels near a break, and three times with background activity; the number is the middle one, and the shaded range and thin line over each bar cover all of them, with their margins of error. The scale ends at 1.5; higher scores sit at the edge. The colored mark counts tries, so it can differ from what the middle number suggests: tries that drift up and down can average out.</p>
 <ul id="key" class="key"></ul>
 <div id="panels"></div>
 </section>

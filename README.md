@@ -4,7 +4,7 @@ Run the published whole-brain model of the fruit fly, make it cruder step by ste
 
 **See the results: https://daniel-beachy.github.io/fly-brain-sim/**, or read them in [docs/RESULTS.md](docs/RESULTS.md).
 
-In short: miss 30% of all synapses and the model stops feeding, but strengthen the remaining ones to give every neuron its original input and it still feeds on sugar with half of them missing. With one neuron in ten dead, most behaviors usually still work, but water feeding in only about half of the tries. Switching connections between exciting and inhibiting does a lot of harm: 10% is enough to upset feeding. What this says about real flies, and what it doesn't, is at the end of the results.
+In short: in a quiet brain, miss 30% of all synapses and the model stops feeding, but strengthen the remaining ones to give every neuron its original input and it still feeds on sugar with half of them missing. With one neuron in ten dead, most behaviors usually still work, but water feeding in only about half of the tries. Switching connections between exciting and inhibiting does a lot of harm: 10% is enough to upset feeding. What this says about real flies, and what it doesn't, is at the end of the results.
 
 ## The starting point
 
